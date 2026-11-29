@@ -10,11 +10,11 @@
 
 **[0:12–0:25] La idea** — *Panel: las cuatro tarjetas.*
 
-> "Belots es tu equipo de agentes sobre Belo. Clara, la contadora, aparta tus impuestos. Max, el inversionista, busca dónde rinde más tu ahorro. Memo, el pagador, hace tus pagos y los sigue hasta que llegan. Y Justo, el revisor fiscal, revisa todo con tus reglas. Justo no es una IA: son reglas en código, y nunca mueve plata."
+> "Belots es tu equipo de agentes sobre Belo. Clara, la contadora, aparta tus impuestos. Max, el inversionista, busca dónde rinde más tu ahorro. Memo, el pagador, hace tus pagos y los sigue hasta que llegan. Y Vigo, el revisor fiscal, revisa todo con tus reglas. Vigo no es una IA: son reglas en código, y nunca mueve plata."
 
 **[0:25–0:55] La escena** — *Tocar "Simular la escena". Mostrar "La reunión" y el mensaje.*
 
-> "Te entran 500 dólares de un cliente. Clara aparta 150 para impuestos. Max, que es optimista, quiere pasar 200 a reales porque rinden 17 %. Justo lo frena: 50 de esos 200 son de impuestos, y tu regla dice máximo 20 % de tu ahorro en monedas que se devalúan. Te propone 100.
+> "Te entran 500 dólares de un cliente. Clara aparta 150 para impuestos. Max, que es optimista, quiere pasar 200 a reales porque rinden 17 %. Vigo lo frena: 50 de esos 200 son de impuestos, y tu regla dice máximo 20 % de tu ahorro en monedas que se devalúan. Te propone 100.
 > Por dentro son cuatro; por fuera te llega un solo mensaje, en simple, con la cotización real de Belo."
 
 **[0:55–1:15] Tú decides** — *Responder "sí" en el chat. Mostrar la notificación de la app de Belo y "Llegó".*
@@ -30,5 +30,5 @@
 ## Notas para grabar
 
 - Empieza la demo con **Empezar de nuevo** para que la cuenta muestre $1.000.
-- Si quieres mostrar a Justo bloqueando un duplicado: en la tarjeta de Memo toca **Preparar** en "Mamá", aprueba, espera "Llegó" y vuelve a tocar **Preparar**.
+- Si quieres mostrar a Vigo bloqueando un duplicado: en la tarjeta de Memo toca **Preparar** en "Mamá", aprueba, espera "Llegó" y vuelve a tocar **Preparar**.
 - Para el momento "cuenta real": entra a **Mi cuenta** con la clave del panel; los agentes arrancan en Ensayo y muestran qué harían con tu saldo real.

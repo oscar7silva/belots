@@ -1,4 +1,4 @@
-// El ciclo de Belots: algo pasa → Clara/Max/Memo proponen → Justo revisa →
+// El ciclo de Belots: algo pasa → Clara/Max/Memo proponen → Vigo revisa →
 // sale UN mensaje al humano → el humano decide → Belo pide la aprobación en su app →
 // Memo lo sigue hasta que llega. Toda decisión de dinero es determinista.
 import crypto from 'node:crypto';
@@ -143,7 +143,7 @@ export class Equipo {
         this.evento({ quien: 'justo', tipo: 'revisa', decision: d.decision, texto: d.decision === 'aprobar' ? 'De acuerdo: apartar no saca plata de tu cuenta.' : unirRazones(d.razones), razones: d.razones });
         if (cfg.clara.modo === 'ensayo') {
           ensayo.push(`Clara habría apartado ${formatoUSD(d.montoFinal)} para impuestos.`);
-          impuestosDeEste = d.montoFinal; // Justo lo protege igual, aunque sea ensayo
+          impuestosDeEste = d.montoFinal; // Vigo lo protege igual, aunque sea ensayo
         } else {
           impuestosDeEste = d.montoFinal;
           this.st.sobres.impuestos = sumar(this.st.sobres.impuestos, d.montoFinal);
@@ -176,8 +176,8 @@ export class Equipo {
           const rinde = compararMonedas(saldos).find((o) => o.moneda === propuesta.monedaDestino)?.rinde ?? 0;
           const quiso = `Max quería pasar ${formatoUSD(d.montoOriginal)} a ${moneda} (rinden ${pctTxt(rinde)})`;
           if (cfg.max.modo === 'ensayo') {
-            ensayo.push(d.decision === 'vetar' ? `${quiso}; Justo lo habría frenado porque ${porque(d.razones)}`
-              : `${quiso}; Justo lo habría dejado en ${formatoUSD(d.montoFinal)}.`);
+            ensayo.push(d.decision === 'vetar' ? `${quiso}; Vigo lo habría frenado porque ${porque(d.razones)}`
+              : `${quiso}; Vigo lo habría dejado en ${formatoUSD(d.montoFinal)}.`);
           } else if (d.decision === 'vetar') {
             partes.push(`${quiso}. Lo frené porque ${porque(d.razones)} No se movió nada.`);
           } else {
@@ -222,7 +222,7 @@ export class Equipo {
     const d = revisar(propuesta, ctx, this.reglas());
     this.evento({ quien: 'justo', tipo: 'revisa', decision: d.decision, texto: textoJusto(d), razones: d.razones, detalle: { reglas: d.reglas } });
     if (this.cfg.memo.modo === 'ensayo') {
-      await this.mensajeAlHumano(`Solo te aviso: Memo habría preparado el pago de ${p.nombre} por ${formatoUSD(d.montoFinal)}. ${d.decision === 'vetar' ? 'Justo lo habría frenado porque ' + porque(d.razones) : 'Justo lo habría dejado pasar.'} No toqué nada.`);
+      await this.mensajeAlHumano(`Solo te aviso: Memo habría preparado el pago de ${p.nombre} por ${formatoUSD(d.montoFinal)}. ${d.decision === 'vetar' ? 'Vigo lo habría frenado porque ' + porque(d.razones) : 'Vigo lo habría dejado pasar.'} No toqué nada.`);
       return;
     }
     if (d.decision === 'vetar') {
@@ -410,7 +410,7 @@ export class Equipo {
     } catch { /* sin red o sin permiso: se reintenta en la próxima vuelta */ }
   }
 
-  // ---------- Contexto para Justo ----------
+  // ---------- Contexto para Vigo ----------
   private reglas() {
     return { umbralPregunta: this.cfg.justo.umbral, contactosNuevosPreguntan: this.cfg.justo.contactosNuevosPreguntan, perfil: this.cfg.max.perfil };
   }

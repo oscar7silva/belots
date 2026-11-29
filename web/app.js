@@ -5,7 +5,7 @@ const AGENTES = {
   clara: { nombre: 'Clara', rol: 'la Contadora', lema: 'Aparta tus impuestos y te dice en simple en qué se fue tu plata.', color: 'var(--clara)' },
   max: { nombre: 'Max', rol: 'el Inversionista', lema: 'Busca dónde rinde más tu ahorro, sin pasarse de tus límites.', color: 'var(--max)' },
   memo: { nombre: 'Memo', rol: 'el Pagador', lema: 'Se acuerda de tus pagos y los sigue hasta que llegan.', color: 'var(--memo)' },
-  justo: { nombre: 'Justo', rol: 'el Revisor Fiscal', lema: 'Revisa todo con tus reglas. Nunca mueve plata.', color: 'var(--justo)' },
+  justo: { nombre: 'Vigo', rol: 'el Revisor Fiscal', lema: 'Revisa todo con tus reglas. Nunca mueve plata.', color: 'var(--justo)' },
 };
 const INFO = {
   clara: { objetivo: 'Que nunca te falte para impuestos.', ayuda: 'Cada vez que te pagan, aparta tu % en dólares y te dice en simple cuánto ganaste.' },
@@ -180,7 +180,7 @@ function pintarTarjetas(e) {
       el('div', { class: 'avatar' }, icono(id)),
       el('div', {}, el('h3', {}, a.nombre), el('div', { class: 'rol' }, a.rol)),
       interruptor('sw-' + id, cfg.encendido, (ev) => cambiar(id, { encendido: ev.target.checked }), id === 'justo',
-        id === 'justo' ? 'Justo no se apaga' : (cfg.encendido ? 'Apagar a ' : 'Prender a ') + a.nombre)));
+        id === 'justo' ? 'Vigo no se apaga' : (cfg.encendido ? 'Apagar a ' : 'Prender a ') + a.nombre)));
     t.append(el('p', { class: 'objetivo' }, el('b', {}, 'Objetivo: '), INFO[id].objetivo));
     t.append(el('p', { class: 'lema' }, INFO[id].ayuda));
     if (id !== 'justo') t.append(el('div', { class: 'campo' }, '¿Cómo quieres que trabaje?', selectorModo(id, cfg.modo)));
@@ -230,7 +230,7 @@ function pintarTarjetas(e) {
       t.append(el('label', { class: 'campo' }, el('div', { class: 'fila' },
         interruptor('sw-justo-nuevos', cfg.contactosNuevosPreguntan, (ev) => cambiar('justo', { contactosNuevosPreguntan: ev.target.checked }), false, 'Contactos nuevos preguntan'),
         '¿Contactos nuevos siempre preguntan?')));
-      t.append(el('div', { class: 'sello' }, icono('lock'), 'Justo no se apaga: es el que te cuida.'));
+      t.append(el('div', { class: 'sello' }, icono('lock'), 'Vigo no se apaga: es el que te cuida.'));
     }
     cont.append(t);
   }

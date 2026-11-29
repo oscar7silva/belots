@@ -1,5 +1,5 @@
 // Max, el Inversionista. Compara cuánto rinde cada moneda contra cuánto se devalúa
-// y propone dónde dejar el ahorro. Es optimista a propósito: Justo es quien lo frena.
+// y propone dónde dejar el ahorro. Es optimista a propósito: Vigo es quien lo frena.
 import { aCentavosAbajo, formatoUSD, porcentaje, type Monto } from '../dinero.js';
 import type { Saldo } from '../belo/port.js';
 import type { Propuesta } from '../reglas/justo.js';

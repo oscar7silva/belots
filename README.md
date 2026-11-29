@@ -21,7 +21,7 @@ Quien cobra en dólares desde Latinoamérica vive haciendo cuentas a mano: cuán
 | **Clara**, la Contadora | Detecta cada pago que entra, aparta el % de impuestos en dólares y te manda un resumen simple: cuánto ganaste, cuánto pagaste en comisiones, cuánto tienes apartado. | Tocar la plata apartada para impuestos. |
 | **Max**, el Inversionista | Compara cuánto rinde cada moneda en Belo (dólares 10 %, reales 17,3 %, pesos colombianos 14,23 %, pesos argentinos 19 %, pesos mexicanos 4,5 %) contra cuánto se devalúa, y propone dónde dejar el ahorro. Es optimista a propósito. | Invertir la plata de impuestos ni la de pagos fijos. |
 | **Memo**, el Pagador | Se acuerda de tus pagos fijos (lo de tu familia, el arriendo), revisa que alcance, prepara el envío y lo sigue hasta que llega. Si se traba, te arma el reclamo para soporte. | Pagarle a alguien que no está en tus contactos sin preguntarte. |
-| **Justo**, el Revisor Fiscal | Revisa todo lo que proponen los otros tres antes de que te llegue. Aprueba, ajusta o frena, y explica por qué. | Mover plata. Y no se apaga. |
+| **Vigo**, el Revisor Fiscal | Revisa todo lo que proponen los otros tres antes de que te llegue. Aprueba, ajusta o frena, y explica por qué. | Mover plata. Y no se apaga. |
 
 Cada agente tiene un interruptor, dos modos (**Ensayo**: dice qué haría sin tocar nada; **Prepara y me pregunta**: deja lista la operación y te pide el sí) y máximo tres ajustes simples. **No existe un modo "hazlo solo".**
 
@@ -29,14 +29,14 @@ Cada agente tiene un interruptor, dos modos (**Ensayo**: dice qué haría sin to
 
 1. **Algo pasa:** te entra un pago, se acerca un pago fijo.
 2. **Proponen:** Clara, Max o Memo arman una propuesta, con la cotización real de Belo.
-3. **Justo revisa** con tus reglas, en código: aprueba, ajusta o frena.
-4. **Te llega un solo mensaje** por WhatsApp, en simple: qué se quiere hacer, por qué, y qué frenó Justo.
+3. **Vigo revisa** con tus reglas, en código: aprueba, ajusta o frena.
+4. **Te llega un solo mensaje** por WhatsApp, en simple: qué se quiere hacer, por qué, y qué frenó Vigo.
 5. **Dices sí** → Belots confirma en Belo → **apruebas con la notificación de la app de Belo** (doble candado).
 6. **Memo lo sigue** hasta que llega y te avisa.
 
 ### La escena de la demo
 
-Te entran **$500** de un cliente. Clara aparta **$150** para impuestos. Max quiere pasar **$200 a reales** porque rinden 17,3 %. Justo lo frena: **$50 de esos $200 son de impuestos** (de ese pago, $150 son impuestos y $200 están reservados para tus pagos fijos del mes), y tu regla dice **máximo 20 % de tu ahorro en monedas que se devalúan**. Te llega:
+Te entran **$500** de un cliente. Clara aparta **$150** para impuestos. Max quiere pasar **$200 a reales** porque rinden 17,3 %. Vigo lo frena: **$50 de esos $200 son de impuestos** (de ese pago, $150 son impuestos y $200 están reservados para tus pagos fijos del mes), y tu regla dice **máximo 20 % de tu ahorro en monedas que se devalúan**. Te llega:
 
 > Max quería pasar $200 a reales (rinden 17,3 %). Lo frené porque $50 de esos $200 son de impuestos y se pasaba de tu límite: máximo 20 % de tu ahorro en monedas que se devalúan ($100). Te propongo $100.
 > Detalle de Belo: salen $100 de tus dólares, recibes R$ 565, a 5,65 por dólar, sin comisión.
@@ -44,20 +44,20 @@ Te entran **$500** de un cliente. Clara aparta **$150** para impuestos. Max quie
 
 Dices que sí → Belo te pide aprobarlo en su app → Memo: *"Llegó: el cambio a reales (R$ 565) quedó listo."*
 
-## Las reglas de Justo
+## Las reglas de Vigo
 
 Viven en [`src/reglas/justo.ts`](src/reglas/justo.ts): código puro, sin IA, sin red, con pruebas ([`test/justo.test.ts`](test/justo.test.ts)).
 
 | Regla | Qué hace |
 |---|---|
-| **Plata de impuestos** | Nunca se usa. Si una propuesta la toca, Justo la baja a lo que está libre; si no queda nada libre, la frena. Lo mismo con la reserva de pagos fijos (salvo para pagar ese mismo pago fijo). |
+| **Plata de impuestos** | Nunca se usa. Si una propuesta la toca, Vigo la baja a lo que está libre; si no queda nada libre, la frena. Lo mismo con la reserva de pagos fijos (salvo para pagar ese mismo pago fijo). |
 | **Monedas que se devalúan** | Tope según tu perfil: Tranquilo 0 %, Normal 20 %, Atrevido 40 % de tu ahorro, contando lo que ya tienes ahí. |
 | **Monto alto** | Desde $50 (configurable), siempre te pregunta antes. |
 | **Contacto nuevo** | Siempre te pregunta (configurable). |
 | **Duplicado** | Mismo monto al mismo contacto en menos de 24 h: lo bloquea. |
 | **Saldo insuficiente** | Lo bloquea. |
 
-Resultado: **aprobar**, **ajustar** (con el monto propuesto) o **vetar**, con la razón en español simple. Si Justo cambió el monto, siempre te pregunta.
+Resultado: **aprobar**, **ajustar** (con el monto propuesto) o **vetar**, con la razón en español simple. Si Vigo cambió el monto, siempre te pregunta.
 
 ## Arquitectura
 
@@ -70,7 +70,7 @@ flowchart TB
     subgraph Belots["Belots (Node 20 · TypeScript)"]
       PORT["Conector Belo · src/belo<br/>BeloReal / BeloSimulado"]
       AG["Clara · Max · Memo<br/>src/agentes — proponen"]
-      JU["Justo · src/reglas<br/>código puro — aprueba / ajusta / veta"]
+      JU["Vigo · src/reglas<br/>código puro — aprueba / ajusta / veta"]
       EQ["El ciclo · src/equipo.ts"]
       RED["Redacción<br/>plantillas (+ Claude opcional)"]
       WA["WhatsApp · src/whatsapp<br/>Evolution API"]
@@ -100,7 +100,7 @@ Requisitos: Node 20.
 
 ```bash
 npm install
-npm test          # 33 pruebas: reglas de Justo, montos, la escena completa, bloqueo de confirmaciones
+npm test          # 33 pruebas: reglas de Vigo, montos, la escena completa, bloqueo de confirmaciones
 npm run dev       # http://localhost:3000
 ```
 
@@ -137,8 +137,8 @@ Los dos modos corren por separado: quien visita la demo nunca ve tu cuenta real.
 ## Seguridad
 
 - **Doble candado:** tu sí (WhatsApp o panel) + la aprobación en la app de Belo. Belots nunca aprueba por ti.
-- **Separación de poderes:** quien propone (Clara, Max, Memo) no aprueba; quien revisa (Justo) no mueve plata; quien decide eres tú.
-- **Reglas en código, no en la IA:** un mensaje o una respuesta de un modelo no puede saltarse a Justo.
+- **Separación de poderes:** quien propone (Clara, Max, Memo) no aprueba; quien revisa (Vigo) no mueve plata; quien decide eres tú.
+- **Reglas en código, no en la IA:** un mensaje o una respuesta de un modelo no puede saltarse a Vigo.
 - **Una aprobación vale para una sola cotización:** si el precio vence, se cotiza de nuevo y se vuelve a preguntar.
 - **En la cuenta real siempre se pregunta antes de confirmar**, sea cual sea el monto.
 - **Aceptar términos de Pix** nunca lo hace Belots: lo haces tú en Belo.
@@ -151,7 +151,7 @@ Los dos modos corren por separado: quien visita la demo nunca ve tu cuenta real.
 ```
 src/
   belo/        conector: interfaz, cliente MCP real, simulado, precios
-  reglas/      Justo (código puro)
+  reglas/      Vigo (código puro)
   agentes/     Clara, Max, Memo, configuración y redacción
   whatsapp/    Evolution API (envío y webhook)
   equipo.ts    el ciclo completo

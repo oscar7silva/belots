@@ -7,7 +7,7 @@ const base: ContextoJusto = {
   contactosConocidos: ['mamalucia', '0000003100010000000001'], recientes: [], ahora: new Date('2026-11-29T12:00:00Z'),
 };
 
-test('la escena: Max quiere $200 a reales, Justo ajusta a $100 (impuestos + tope 20 %)', () => {
+test('la escena: Max quiere $200 a reales, Vigo ajusta a $100 (impuestos + tope 20 %)', () => {
   const p: Propuesta = { agente: 'max', tipo: 'convertir', montoUSD: '200', monedaDestino: 'BRAt' };
   const ctx = { ...base, base: '500', impuestos: '150', pagosFijos: '200', baseNombre: 'el pago de $500' };
   const d = revisar(p, ctx);

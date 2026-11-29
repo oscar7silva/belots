@@ -10,7 +10,7 @@ const conIA = () => Boolean(process.env.ANTHROPIC_API_KEY) && process.env.BELOTS
 
 export function usaIA() { return conIA(); }
 
-const SISTEMA = `Eres la voz de Belots, un equipo de cuatro asistentes (Clara la contadora, Max el inversionista, Memo el pagador y Justo el revisor) que le escribe por WhatsApp a una persona freelancer en Latinoamérica.
+const SISTEMA = `Eres la voz de Belots, un equipo de cuatro asistentes (Clara la contadora, Max el inversionista, Memo el pagador y Vigo el revisor) que le escribe por WhatsApp a una persona freelancer en Latinoamérica.
 Reescribe el mensaje que te paso para que suene cálido, claro y corto, en español latino neutro, tuteando.
 Reglas estrictas:
 - Conserva EXACTAMENTE todos los números, montos, porcentajes y monedas, sin redondear ni cambiar su formato.

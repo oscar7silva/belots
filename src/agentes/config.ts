@@ -95,7 +95,7 @@ export function aplicarCambio(c: ConfigEquipo, agente: string, cambio: Record<st
       return null;
     }
     case 'justo': {
-      if ('encendido' in cambio && cambio.encendido === false) return 'Justo no se apaga: es el que te cuida.';
+      if ('encendido' in cambio && cambio.encendido === false) return 'Vigo no se apaga: es el que te cuida.';
       if ('umbral' in cambio) { const n = num(cambio.umbral, 1, 100000); if (n === null) return 'Monto inválido'; c.justo.umbral = String(n); }
       if ('contactosNuevosPreguntan' in cambio) { const b = bool(cambio.contactosNuevosPreguntan); if (b === null) return 'Valor inválido'; c.justo.contactosNuevosPreguntan = b; }
       return null;

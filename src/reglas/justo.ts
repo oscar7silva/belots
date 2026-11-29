@@ -1,4 +1,4 @@
-// Justo, el Revisor Fiscal. Código puro: sin IA, sin red, sin azar.
+// Vigo, el Revisor Fiscal. Código puro: sin IA, sin red, sin azar.
 // Recibe una propuesta de Clara, Max o Memo y el contexto de la cuenta, y devuelve
 // aprobar / ajustar (con monto propuesto) / vetar, con la razón en español simple.
 import { aCentavosAbajo, comparar, esCero, formatoUSD, mayor, minimo, noNegativo, porcentaje, restar, type Monto } from '../dinero.js';
@@ -207,7 +207,7 @@ export function revisar(p: Propuesta, ctx: ContextoJusto, reglas: ReglasJusto = 
   function cerrar(): Dictamen {
     const ajustado = !veto && comparar(monto, original) < 0;
     if (veto) monto = '0.00';
-    if (ajustado) pregunta = true; // si Justo cambió el monto, la persona decide
+    if (ajustado) pregunta = true; // si Vigo cambió el monto, la persona decide
     return {
       decision: veto ? 'vetar' : ajustado ? 'ajustar' : 'aprobar',
       montoOriginal: original,

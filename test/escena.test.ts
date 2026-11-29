@@ -15,7 +15,7 @@ async function hasta(f: () => boolean, ms = 8000) {
   while (!f()) { if (Date.now() - t > ms) throw new Error('tiempo agotado'); await esperar(50); }
 }
 
-test('la escena completa: $500 → Clara aparta $150 → Max quiere $200 → Justo deja $100 → sí → llegó', async () => {
+test('la escena completa: $500 → Clara aparta $150 → Max quiere $200 → Vigo deja $100 → sí → llegó', async () => {
   const sim = new BeloSimulado({ aprobacionApp: 200, liquidacion: 200 });
   const eq = new Equipo({ sim, real: null });
   await eq.simularEscena('500');
@@ -90,7 +90,7 @@ test('modo ensayo: dice qué haría sin tocar nada', async () => {
   assert.equal(eq.st.pendientes.length, 0);
 });
 
-test('Justo no se apaga', () => {
+test('Vigo no se apaga', () => {
   const eq = new Equipo({ sim: new BeloSimulado(), real: null });
   assert.match(eq.cambiarConfig('justo', { encendido: false })!, /no se apaga/);
 });
