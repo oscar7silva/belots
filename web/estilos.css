@@ -226,7 +226,8 @@ main.escenario { max-width: 1440px; display: grid; grid-template-columns: minmax
 .cel-top span { display: block; font-size: 12px; opacity: .85; }
 .cel-avatar { width: 36px; height: 36px; border-radius: 50%; background: #fff; display: grid; place-items: center; }
 .celular .burbujas { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; max-height: none; background: transparent; border: 0; }
-.wa { max-width: 86%; background: #fff; border-radius: 10px; padding: 7px 10px 5px; font-size: 14px; line-height: 1.4; box-shadow: 0 1px 1px rgba(0,0,0,.08); white-space: pre-line; animation: entrar .3s ease-out; }
+.wa { max-width: 86%; background: #fff; border-radius: 10px; padding: 7px 10px 5px; font-size: 14px; line-height: 1.4; box-shadow: 0 1px 1px rgba(0,0,0,.08); white-space: pre-line; }
+.wa.nuevo { animation: entrar .3s ease-out; }
 .wa .de { display: block; font-size: 12.5px; font-weight: 600; color: var(--color); }
 .wa time { display: block; text-align: right; font-size: 10.5px; color: #8a8f98; }
 .wa.mia { align-self: flex-end; background: #dcf8c6; }

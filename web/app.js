@@ -344,7 +344,7 @@ function pintarAnalisis(e) {
 }
 
 // ---------- el celular: los mensajes salen uno por uno ----------
-let mostrados = new Set(), encolados = new Set(), cola = [], reproduciendo = false, primera = true, escribiendo = null, simulando = false;
+let animados = new Set(), mostrados = new Set(), encolados = new Set(), cola = [], reproduciendo = false, primera = true, escribiendo = null, simulando = false;
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function paraCelular(e) {
@@ -400,20 +400,20 @@ function pintarChat(e) {
     if (!mostrados.has(ev.id)) continue;
     if (ev.quien === 'tu') {
       const t = ev.texto.startsWith('Escribiste: ') ? ev.texto.slice(13, -1) : ev.texto === 'Dijiste que sí.' ? 'Sí, dale' : ev.texto === 'Dijiste que no.' ? 'No' : ev.texto;
-      b.append(el('div', { class: 'wa mia' }, t, el('time', {}, hora(ev.cuando))));
+      b.append(el('div', { class: 'wa mia' + (animados.has(ev.id) ? '' : ' nuevo') }, t, el('time', {}, hora(ev.cuando)))); animados.add(ev.id);
       continue;
     }
     const q = QUIEN[ev.quien] || QUIEN.belo;
     const de = q.nombre;
     const pe = ev.pendienteId ? pendientes[ev.pendienteId] : null;
-    const w = el('div', { class: 'wa' + (ev.tipo === 'mensaje' && pe ? ' final' : ''), style: '--color:' + q.color }, el('span', { class: 'de' }, de), ev.texto);
+    const w = el('div', { class: 'wa' + (ev.tipo === 'mensaje' && pe ? ' final' : '') + (animados.has(ev.id) ? '' : ' nuevo'), style: '--color:' + q.color }, el('span', { class: 'de' }, de), ev.texto);
     if (pe && ev.tipo === 'mensaje' && pe.estado === 'esperando' && ev.texto.includes('¿Quieres que lo hagamos?')) {
       w.append(el('div', { class: 'botones-wa' },
         el('button', { type: 'button', onclick: () => decidir(pe.id, 'si') }, icono('check'), 'Aprobar'),
         el('button', { type: 'button', class: 'no', onclick: () => decidir(pe.id, 'no') }, icono('x'), 'Rechazar')));
     }
     w.append(el('time', {}, hora(ev.cuando)));
-    b.append(w);
+    b.append(w); animados.add(ev.id);
   }
   if (escribiendo) {
     const q = QUIEN[escribiendo] || QUIEN.belo;
