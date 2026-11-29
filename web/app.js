@@ -19,7 +19,7 @@ const QUIEN = {
   belo: { nombre: 'Belo', color: 'var(--belo)' },
   belots: { nombre: 'Belots · resumen para ti', color: 'var(--ok)' },
 };
-const DECISION = { aprobar: 'Aprobó', ajustar: 'Ajustó', vetar: 'Frenó' };
+const DECISION = { aprobar: 'Visto bueno', ajustar: 'Bajó el monto', vetar: 'Lo frenó' };
 const NOMBRE_MONEDA = { USDT: 'Dólares', BRAt: 'Reales', ARGt: 'Pesos argentinos', COLt: 'Pesos colombianos', MEXt: 'Pesos mexicanos', USDC: 'Dólares (USDC)' };
 
 let modo = 'simulado';
@@ -373,7 +373,7 @@ function pintarChat(e) {
       continue;
     }
     const q = QUIEN[ev.quien] || QUIEN.belo;
-    const de = ev.quien === 'justo' && ev.decision ? q.nombre + ' · ' + DECISION[ev.decision].toLowerCase() : q.nombre;
+    const de = ev.quien === 'justo' && ev.decision ? q.nombre + ' · ' + { aprobar: 'dio el visto bueno', ajustar: 'bajó el monto', vetar: 'lo frenó' }[ev.decision] : q.nombre;
     const pe = ev.pendienteId ? pendientes[ev.pendienteId] : null;
     const w = el('div', { class: 'wa' + (ev.tipo === 'mensaje' && pe ? ' final' : ''), style: '--color:' + q.color }, el('span', { class: 'de' }, de), ev.texto);
     if (pe && ev.tipo === 'mensaje' && pe.estado === 'esperando' && ev.texto.includes('¿Le doy?')) {
