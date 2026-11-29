@@ -185,3 +185,10 @@ dialog input { display: block; width: 100%; padding: 10px 12px; margin-top: 4px;
   .marca span { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .paso { animation: none; } }
+
+.agregar summary { cursor: pointer; font-size: 14px; color: var(--memo); }
+.agregar form { margin-top: 8px; }
+.agregar input, .agregar select { width: 100%; padding: 6px 8px; border: 1px solid var(--linea); border-radius: 8px; background: #fff; min-width: 0; }
+.agregar .fila input { width: 50%; }
+.boton.chico.icono { padding: 6px; }
+.boton.chico.icono .ic { width: 14px; height: 14px; }

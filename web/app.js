@@ -201,11 +201,15 @@ function pintarTarjetas(e) {
         const otros = () => cfg.pagosFijos.map((x) => ({ id: x.id, montoUSD: x.montoUSD, dia: x.dia }));
         lista.append(el('div', { class: 'fijo' },
           el('strong', {}, p.nombre),
-          el('button', { class: 'boton chico', type: 'button', onclick: () => accion('/api/memo/pagar/' + p.id, 'Memo está preparando el pago.') }, 'Preparar'),
+          el('span', { class: 'fila', style: 'flex-basis:auto;gap:4px' },
+            el('button', { class: 'boton chico', type: 'button', onclick: () => accion('/api/memo/pagar/' + p.id, 'Memo está preparando el pago.') }, 'Preparar'),
+            el('button', { class: 'boton chico icono', type: 'button', 'aria-label': 'Quitar ' + p.nombre, title: 'Quitar',
+              onclick: () => cambiar('memo', { pagosFijos: otros().filter((x) => x.id !== p.id) }) }, icono('x'))),
           el('div', { class: 'fila' }, '$', numero(p.montoUSD, 1, 100000, 1, (v) => cambiar('memo', { pagosFijos: otros().map((x) => (x.id === p.id ? { ...x, montoUSD: v } : x)) }), 'Monto de ' + p.nombre),
             'día', numero(p.dia, 1, 31, 1, (v) => cambiar('memo', { pagosFijos: otros().map((x) => (x.id === p.id ? { ...x, dia: v } : x)) }), 'Día de ' + p.nombre))));
       }
       t.append(lista);
+      t.append(formPago(cfg));
       t.append(el('label', { class: 'campo' }, el('div', { class: 'fila' },
         interruptor('sw-memo-aviso', cfg.avisarDiaAntes, (ev) => cambiar('memo', { avisarDiaAntes: ev.target.checked }), false, 'Avisar un día antes'),
         '¿Te aviso un día antes?')));
@@ -220,6 +224,25 @@ function pintarTarjetas(e) {
     }
     cont.append(t);
   }
+}
+
+function formPago(cfg) {
+  const d = el('details', { class: 'agregar' }, el('summary', {}, 'Agregar un pago fijo'));
+  const nombre = el('input', { placeholder: 'A quién (ej. Mamá)', maxlength: 40, 'aria-label': 'A quién' });
+  const medio = el('select', { 'aria-label': 'Por dónde' },
+    el('option', { value: 'belotag' }, 'Usuario de Belo (dólares)'),
+    el('option', { value: 'cvu' }, 'CVU en Argentina (pesos)'),
+    el('option', { value: 'alias' }, 'Alias en Argentina (pesos)'));
+  const clave = el('input', { placeholder: 'Usuario, CVU o alias', maxlength: 40, 'aria-label': 'Usuario, CVU o alias' });
+  const monto = el('input', { type: 'number', min: 1, step: 1, placeholder: 'Monto en dólares', 'aria-label': 'Monto en dólares' });
+  const dia = el('input', { type: 'number', min: 1, max: 31, step: 1, placeholder: 'Día', 'aria-label': 'Día del mes' });
+  const f = el('form', { class: 'campo', onsubmit: async (ev) => {
+    ev.preventDefault();
+    const actuales = cfg.pagosFijos.map((x) => ({ id: x.id, montoUSD: x.montoUSD, dia: x.dia }));
+    await cambiar('memo', { pagosFijos: [...actuales, { nombre: nombre.value, medio: medio.value, clave: clave.value, montoUSD: Number(monto.value), dia: Number(dia.value) }] });
+  } }, nombre, medio, clave, el('div', { class: 'fila' }, monto, dia), el('button', { class: 'boton chico', type: 'submit' }, 'Agregar'));
+  d.append(f);
+  return d;
 }
 
 const PASOS = [['esperando', 'Esperando tu sí'], ['en_app', 'En la app de Belo'], ['en_camino', 'En camino'], ['llego', 'Llegó']];

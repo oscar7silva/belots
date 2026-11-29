@@ -130,3 +130,24 @@ test('Belo real: aun habilitado, confirmar exige el sí del humano para esa coti
   await assert.rejects(real.confirmSwap({ transactionId: 'a' }), /no tiene tu sí/); // se usa una sola vez
   assert.equal(llamadas, 1);
 });
+
+test('Memo: agregar y quitar pagos fijos con validación', () => {
+  const eq = new Equipo({ sim: new BeloSimulado(), real: null });
+  const actuales = eq.cfg.memo.pagosFijos.map((p) => ({ id: p.id, montoUSD: p.montoUSD, dia: p.dia }));
+  assert.match(eq.cambiarConfig('memo', { pagosFijos: [...actuales, { nombre: 'Hermano', medio: 'cvu', clave: '123', montoUSD: 30, dia: 3 }] })!, /22 números/);
+  assert.equal(eq.cambiarConfig('memo', { pagosFijos: [...actuales, { nombre: 'Hermano', medio: 'belotag', clave: '@hermano', montoUSD: 30, dia: 3 }] }), null);
+  const nuevo = eq.cfg.memo.pagosFijos.at(-1)!;
+  assert.equal(nuevo.clave, 'hermano');
+  assert.equal(nuevo.addressType, 'BELOTAG');
+  assert.equal(eq.cambiarConfig('memo', { pagosFijos: actuales }), null);
+  assert.equal(eq.cfg.memo.pagosFijos.length, 2);
+});
+
+test('pagar a un pago fijo nuevo pregunta por ser contacto nuevo', async () => {
+  const eq = new Equipo({ sim: new BeloSimulado({ aprobacionApp: 0, liquidacion: 0 }), real: null });
+  eq.cambiarConfig('memo', { pagosFijos: [{ nombre: 'Hermano', medio: 'belotag', clave: 'hermano', montoUSD: 20, dia: 3 }] });
+  await eq.pagarFijo(eq.cfg.memo.pagosFijos[0].id);
+  const justo = eq.st.eventos.filter((e) => e.quien === 'justo').at(-1)!;
+  assert.match(justo.texto, /no está en tus contactos/);
+  assert.equal(eq.st.pendientes[0].estado, 'esperando');
+});

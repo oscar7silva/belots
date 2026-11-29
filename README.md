@@ -100,7 +100,7 @@ Requisitos: Node 20.
 
 ```bash
 npm install
-npm test          # 31 pruebas: reglas de Justo, montos, la escena completa, bloqueo de confirmaciones
+npm test          # 33 pruebas: reglas de Justo, montos, la escena completa, bloqueo de confirmaciones
 npm run dev       # http://localhost:3000
 ```
 

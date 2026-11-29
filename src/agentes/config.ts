@@ -20,6 +20,13 @@ export interface ConfigEquipo {
   justo: { encendido: true; umbral: string; contactosNuevosPreguntan: boolean };
 }
 
+/** Por dónde puede pagar Memo un pago fijo. */
+export const MEDIOS: Record<string, { addressType: string; moneda: string; patron: RegExp; error: string }> = {
+  belotag: { addressType: 'BELOTAG', moneda: 'USDT', patron: /^[a-zA-Z0-9._-]{3,40}$/, error: 'Ese usuario de Belo no parece válido' },
+  cvu: { addressType: 'CVU', moneda: 'ARGt', patron: /^\d{22}$/, error: 'El CVU tiene 22 números' },
+  alias: { addressType: 'ALIAS', moneda: 'ARGt', patron: /^[a-zA-Z0-9.-]{6,20}$/, error: 'Ese alias no parece válido' },
+};
+
 export function configInicial(modoBelo: 'simulado' | 'real'): ConfigEquipo {
   // En el simulado vienen en "Prepara y me pregunta" para que se vea el ciclo completo.
   // En la cuenta real arrancan en "Ensayo": dicen qué harían, sin tocar nada.
@@ -71,9 +78,17 @@ export function aplicarCambio(c: ConfigEquipo, agente: string, cambio: Record<st
         const limpios: PagoFijo[] = [];
         for (const p of lista as any[]) {
           const monto = num(p?.montoUSD, 0.01, 100000); const dia = num(p?.dia, 1, 31);
+          if (monto === null || dia === null) return 'Cada pago necesita monto y día válidos';
           const existente = c.memo.pagosFijos.find((x) => x.id === p?.id);
-          if (monto === null || dia === null || !existente) return 'Cada pago necesita monto y día válidos';
-          limpios.push({ ...existente, montoUSD: String(monto), dia: Math.round(dia) });
+          if (existente) { limpios.push({ ...existente, montoUSD: String(monto), dia: Math.round(dia) }); continue; }
+          // Pago nuevo: a quién y por dónde.
+          const nombre = String(p?.nombre ?? '').trim().slice(0, 40);
+          const clave = String(p?.clave ?? '').trim().replace(/^@/, '');
+          const via = MEDIOS[String(p?.medio)];
+          if (!nombre) return 'Ponle un nombre al pago';
+          if (!via) return 'Elige por dónde se paga';
+          if (!via.patron.test(clave)) return via.error;
+          limpios.push({ id: 'p' + Date.now().toString(36) + limpios.length, nombre, clave, addressType: via.addressType, moneda: via.moneda, montoUSD: String(monto), dia: Math.round(dia) });
         }
         c.memo.pagosFijos = limpios;
       }
