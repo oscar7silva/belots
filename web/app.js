@@ -1,0 +1,337 @@
+// Panel de Belots. Sin librerías. Todo texto se inserta con textContent.
+'use strict';
+
+const AGENTES = {
+  clara: { nombre: 'Clara', rol: 'la Contadora', lema: 'Aparta tus impuestos y te dice en simple en qué se fue tu plata.', color: 'var(--clara)' },
+  max: { nombre: 'Max', rol: 'el Inversionista', lema: 'Busca dónde rinde más tu ahorro, sin pasarse de tus límites.', color: 'var(--max)' },
+  memo: { nombre: 'Memo', rol: 'el Pagador', lema: 'Se acuerda de tus pagos y los sigue hasta que llegan.', color: 'var(--memo)' },
+  justo: { nombre: 'Justo', rol: 'el Revisor Fiscal', lema: 'Revisa todo con tus reglas. Nunca mueve plata.', color: 'var(--justo)' },
+};
+const QUIEN = {
+  ...AGENTES,
+  tu: { nombre: 'Tú', color: 'var(--tu)' },
+  belo: { nombre: 'Belo', color: 'var(--belo)' },
+  belots: { nombre: 'Mensaje para ti', color: 'var(--ok)' },
+};
+const DECISION = { aprobar: 'Aprobó', ajustar: 'Ajustó', vetar: 'Frenó' };
+const NOMBRE_MONEDA = { USDT: 'Dólares', BRAt: 'Reales', ARGt: 'Pesos argentinos', COLt: 'Pesos colombianos', MEXt: 'Pesos mexicanos', USDC: 'Dólares (USDC)' };
+
+let modo = 'simulado';
+let estado = null;
+let fuente = null;
+
+// ---------- utilidades ----------
+const $ = (s) => document.querySelector(s);
+function el(tag, attrs = {}, ...hijos) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k === 'class') n.className = v;
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else if (k === 'style') n.setAttribute('style', v);
+    else n.setAttribute(k, v === true ? '' : v);
+  }
+  for (const h of hijos.flat()) if (h !== null && h !== undefined && h !== false) n.append(h.nodeType ? h : String(h));
+  return n;
+}
+function icono(id, cls = 'ic') {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('class', cls); s.setAttribute('aria-hidden', 'true');
+  const u = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  u.setAttribute('href', '#i-' + id); s.append(u); return s;
+}
+function dinero(m, moneda = 'USDT') {
+  const n = Number(m || 0);
+  const dec = Math.abs(n) >= 1000 || Number.isInteger(n) ? 0 : 2;
+  const txt = n.toLocaleString('es-CO', { minimumFractionDigits: dec, maximumFractionDigits: 2 });
+  if (moneda === 'USDT' || moneda === 'USDC') return '$' + txt;
+  const simb = { BRAt: 'R$ ', ARGt: 'ARS ', COLt: 'COP ', MEXt: 'MXN ' }[moneda] || '';
+  return simb + txt;
+}
+const hora = (iso) => new Date(iso).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' });
+function avisar(t) {
+  const a = $('#aviso'); a.textContent = t; a.hidden = false;
+  clearTimeout(avisar.t); avisar.t = setTimeout(() => { a.hidden = true; }, 4000);
+}
+function clave() { return localStorage.getItem('belots-clave') || ''; }
+
+async function api(ruta, cuerpo) {
+  const url = ruta + (ruta.includes('?') ? '&' : '?') + 'modo=' + modo;
+  const r = await fetch(url, {
+    method: cuerpo === undefined ? 'GET' : 'POST',
+    headers: { 'Content-Type': 'application/json', ...(modo === 'real' ? { 'x-belots-clave': clave() } : {}) },
+    body: cuerpo === undefined ? undefined : JSON.stringify({ ...cuerpo, modo }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Algo salió mal. Intenta de nuevo.');
+  return j;
+}
+
+// ---------- carga y tiempo real ----------
+let pidiendo = false, otraVez = false;
+async function cargar() {
+  if (pidiendo) { otraVez = true; return; }
+  pidiendo = true;
+  try {
+    estado = await api('/api/estado');
+    pintar();
+  } catch (e) {
+    if (modo === 'real') { localStorage.removeItem('belots-clave'); avisar(e.message); cambiarModo('simulado'); }
+    else avisar(e.message);
+  } finally {
+    pidiendo = false;
+    if (otraVez) { otraVez = false; cargar(); }
+  }
+}
+
+function escuchar() {
+  if (fuente) fuente.close();
+  const q = 'modo=' + modo + (modo === 'real' ? '&clave=' + encodeURIComponent(clave()) : '');
+  fuente = new EventSource('/api/eventos?' + q);
+  let t = null;
+  fuente.onmessage = () => { clearTimeout(t); t = setTimeout(cargar, 120); };
+}
+
+function cambiarModo(m) {
+  modo = m;
+  document.querySelectorAll('.barra .segmentado button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.modo === m)));
+  escuchar();
+  cargar();
+}
+
+// ---------- pintar ----------
+function pintar() {
+  const e = estado;
+  document.body.dataset.modo = e.modo;
+  $('#acciones-demo').hidden = e.modo !== 'simulado';
+  $('#nota-modo').textContent = e.modo === 'simulado'
+    ? 'Demo con $1.000 ficticios, contactos de ejemplo y precios reales de Belo. Nada de esto toca plata de verdad.'
+    : (e.realPuedeConfirmar
+      ? 'Tu cuenta real. Cada operación necesita tu sí aquí o por WhatsApp, y luego tu aprobación en la app de Belo.'
+      : 'Tu cuenta real. Por ahora Belots solo consulta y cotiza: no puede mover plata.');
+  $('#nota-wa').textContent = e.whatsapp.simulado
+    ? 'Así te llegarían los mensajes. Ahora mismo no se envía nada a WhatsApp: puedes responder aquí abajo.'
+    : 'Los mensajes llegan a tu WhatsApp ' + (e.whatsapp.destino || '') + '. También puedes responder aquí.';
+  pintarCuenta(e);
+  pintarTarjetas(e);
+  pintarLinea(e);
+  pintarChat(e);
+  pintarRendimientos(e);
+  $('#btn-escena').disabled = e.ocupado;
+}
+
+function pintarCuenta(e) {
+  const c = $('#saldos'); c.replaceChildren();
+  if (e.errorSaldos) { c.append(el('p', { class: 'nota' }, e.errorSaldos)); }
+  for (const s of e.saldos) {
+    c.append(el('div', { class: 'saldo' },
+      el('span', {}, NOMBRE_MONEDA[s.moneda] || s.nombre),
+      el('strong', {}, dinero(s.disponible, s.moneda)),
+      s.rinde ? el('em', {}, 'rinde ' + s.rinde.replace('.', ',').replace('%', ' %') + ' al año') : null));
+  }
+  $('#sobre-impuestos').textContent = dinero(e.sobres.impuestos);
+  $('#sobre-ahorro').textContent = dinero(e.sobres.ahorro);
+}
+
+function interruptor(id, checked, onchange, disabled, etiqueta) {
+  return el('label', { class: 'interruptor', title: etiqueta },
+    el('input', { type: 'checkbox', id, role: 'switch', checked, disabled, 'aria-label': etiqueta, onchange }),
+    el('span'));
+}
+
+async function cambiar(agente, cambio) {
+  try { await api('/api/agentes/' + agente, { cambio }); }
+  catch (err) { avisar(err.message); }
+  cargar();
+}
+
+function selectorModo(agente, actual) {
+  const seg = el('div', { class: 'segmentado chico', role: 'radiogroup', 'aria-label': 'Cómo trabaja ' + AGENTES[agente].nombre });
+  for (const [v, t] of [['ensayo', 'Ensayo'], ['prepara_y_pregunta', 'Prepara y me pregunta']]) {
+    seg.append(el('button', { type: 'button', role: 'radio', 'aria-checked': String(actual === v), onclick: () => cambiar(agente, { modo: v }) }, t));
+  }
+  return seg;
+}
+
+function numero(valor, min, max, paso, alCambiar, etiqueta) {
+  return el('input', { type: 'number', value: valor, min, max, step: paso, 'aria-label': etiqueta,
+    onchange: (ev) => { const v = Number(ev.target.value); if (Number.isFinite(v)) alCambiar(v); } });
+}
+
+function pintarTarjetas(e) {
+  const cont = $('#tarjetas');
+  // No repintar mientras alguien escribe en una tarjeta.
+  if (cont.contains(document.activeElement) && document.activeElement.tagName === 'INPUT' && document.activeElement.type !== 'checkbox') return;
+  cont.replaceChildren();
+  const c = e.config;
+  for (const id of ['clara', 'max', 'memo', 'justo']) {
+    const a = AGENTES[id], cfg = c[id];
+    const t = el('article', { class: 'tarjeta' + (cfg.encendido ? '' : ' apagada'), style: '--color:' + a.color, 'aria-label': a.nombre });
+    t.append(el('header', {},
+      el('div', { class: 'avatar' }, icono(id)),
+      el('div', {}, el('h3', {}, a.nombre), el('div', { class: 'rol' }, a.rol)),
+      interruptor('sw-' + id, cfg.encendido, (ev) => cambiar(id, { encendido: ev.target.checked }), id === 'justo',
+        id === 'justo' ? 'Justo no se apaga' : (cfg.encendido ? 'Apagar a ' : 'Prender a ') + a.nombre)));
+    t.append(el('p', { class: 'lema' }, a.lema));
+    if (id !== 'justo') t.append(el('div', { class: 'campo' }, 'Cómo trabaja', selectorModo(id, cfg.modo)));
+
+    if (id === 'clara') {
+      t.append(el('label', { class: 'campo' }, '¿Qué % de cada pago aparto para impuestos?',
+        el('div', { class: 'fila' }, numero(cfg.pctImpuestos, 0, 60, 1, (v) => cambiar('clara', { pctImpuestos: v }), '% para impuestos'), '%')));
+      const sel = el('select', { 'aria-label': 'Cada cuánto el resumen', onchange: (ev) => cambiar('clara', { resumen: ev.target.value }) },
+        el('option', { value: 'semanal', selected: cfg.resumen === 'semanal' }, 'Semanal'),
+        el('option', { value: 'mensual', selected: cfg.resumen === 'mensual' }, 'Mensual'));
+      t.append(el('label', { class: 'campo' }, '¿Cada cuánto te mando el resumen?', sel));
+      t.append(el('button', { class: 'boton chico', type: 'button', onclick: () => accion('/api/clara/resumen', 'Clara te mandó el resumen.') }, 'Pedir el resumen ahora'));
+    }
+    if (id === 'max') {
+      t.append(el('label', { class: 'campo' }, '¿Qué % de cada pago va a ahorro?',
+        el('div', { class: 'fila' }, numero(cfg.pctAhorro, 0, 80, 1, (v) => cambiar('max', { pctAhorro: v }), '% para ahorro'), '%')));
+      const seg = el('div', { class: 'segmentado chico', role: 'radiogroup', 'aria-label': 'Qué tan arriesgado' });
+      for (const [v, txt] of [['tranquilo', 'Tranquilo'], ['normal', 'Normal'], ['atrevido', 'Atrevido']]) {
+        seg.append(el('button', { type: 'button', role: 'radio', 'aria-checked': String(cfg.perfil === v), onclick: () => cambiar('max', { perfil: v }) }, txt));
+      }
+      t.append(el('div', { class: 'campo' }, '¿Qué tan arriesgado?', seg,
+        el('span', { class: 'sello' }, { tranquilo: 'Nada en monedas que se devalúan.', normal: 'Hasta 20 % del ahorro en monedas que se devalúan.', atrevido: 'Hasta 40 % del ahorro en monedas que se devalúan.' }[cfg.perfil])));
+    }
+    if (id === 'memo') {
+      const lista = el('div', { class: 'campo' }, '¿Qué pagos fijos tienes?');
+      if (!cfg.pagosFijos.length) lista.append(el('span', { class: 'sello' }, 'Aún no tienes pagos fijos.'));
+      for (const p of cfg.pagosFijos) {
+        const otros = () => cfg.pagosFijos.map((x) => ({ id: x.id, montoUSD: x.montoUSD, dia: x.dia }));
+        lista.append(el('div', { class: 'fijo' },
+          el('strong', {}, p.nombre),
+          el('button', { class: 'boton chico', type: 'button', onclick: () => accion('/api/memo/pagar/' + p.id, 'Memo está preparando el pago.') }, 'Preparar'),
+          el('div', { class: 'fila' }, '$', numero(p.montoUSD, 1, 100000, 1, (v) => cambiar('memo', { pagosFijos: otros().map((x) => (x.id === p.id ? { ...x, montoUSD: v } : x)) }), 'Monto de ' + p.nombre),
+            'día', numero(p.dia, 1, 31, 1, (v) => cambiar('memo', { pagosFijos: otros().map((x) => (x.id === p.id ? { ...x, dia: v } : x)) }), 'Día de ' + p.nombre))));
+      }
+      t.append(lista);
+      t.append(el('label', { class: 'campo' }, el('div', { class: 'fila' },
+        interruptor('sw-memo-aviso', cfg.avisarDiaAntes, (ev) => cambiar('memo', { avisarDiaAntes: ev.target.checked }), false, 'Avisar un día antes'),
+        '¿Te aviso un día antes?')));
+    }
+    if (id === 'justo') {
+      t.append(el('label', { class: 'campo' }, '¿Desde qué monto siempre te pregunto?',
+        el('div', { class: 'fila' }, '$', numero(cfg.umbral, 1, 100000, 1, (v) => cambiar('justo', { umbral: v }), 'Monto para preguntar'))));
+      t.append(el('label', { class: 'campo' }, el('div', { class: 'fila' },
+        interruptor('sw-justo-nuevos', cfg.contactosNuevosPreguntan, (ev) => cambiar('justo', { contactosNuevosPreguntan: ev.target.checked }), false, 'Contactos nuevos preguntan'),
+        '¿Contactos nuevos siempre preguntan?')));
+      t.append(el('div', { class: 'sello' }, icono('lock'), 'Justo no se apaga: es el que te cuida.'));
+    }
+    cont.append(t);
+  }
+}
+
+const PASOS = [['esperando', 'Esperando tu sí'], ['en_app', 'En la app de Belo'], ['en_camino', 'En camino'], ['llego', 'Llegó']];
+function progreso(pe) {
+  const orden = ['esperando', 'confirmando', 'en_app', 'en_camino', 'llego'];
+  const i = orden.indexOf(pe.estado);
+  const finales = { rechazada: 'No se hizo', fallo: 'No salió', bloqueada: 'Solo consulta', vencida: 'Precio vencido' };
+  const p = el('div', { class: 'progreso', 'aria-label': 'Estado' });
+  if (finales[pe.estado]) { p.append(el('span', { class: 'mal' }, finales[pe.estado])); return p; }
+  for (const [k, t] of PASOS) {
+    const j = orden.indexOf(k);
+    p.append(el('span', { class: j < i || (j === i && k === 'llego') ? 'hecho' : '' }, (j === i && k !== 'llego' ? '· ' : '') + t));
+  }
+  return p;
+}
+
+function pintarLinea(e) {
+  const ol = $('#linea'); ol.replaceChildren();
+  $('#linea-vacia').hidden = e.eventos.length > 0;
+  const pendientes = Object.fromEntries(e.pendientes.map((p) => [p.id, p]));
+  const ultimoMsgDe = {};
+  for (const ev of e.eventos) if (ev.tipo === 'mensaje' && ev.pendienteId) ultimoMsgDe[ev.pendienteId] ??= ev.id;
+  const eventos = e.eventos.slice().reverse();
+  const textos = new Set(e.eventos.filter((x) => x.tipo !== 'mensaje').map((x) => x.texto));
+  for (const ev of eventos) {
+    // Un aviso de seguimiento que ya está en la reunión no se repite como mensaje.
+    if (ev.tipo === 'mensaje' && textos.has(ev.texto)) continue;
+    const q = QUIEN[ev.quien] || QUIEN.belo;
+    const pe = ev.pendienteId ? pendientes[ev.pendienteId] : null;
+    const li = el('li', { class: 'paso' + (ev.tipo === 'mensaje' ? ' mensaje' : ''), style: '--color:' + q.color });
+    const cuerpo = el('div', {},
+      el('div', { class: 'quien' }, el('strong', {}, q.nombre), el('time', { datetime: ev.cuando }, hora(ev.cuando)),
+        ev.decision ? el('span', { class: 'insignia ' + ev.decision }, DECISION[ev.decision]) : null,
+        ev.tipo === 'mensaje' && /^En ensayo/.test(ev.texto) ? el('span', { class: 'insignia ensayo' }, 'Ensayo') : null),
+      el('p', {}, ev.texto));
+    if (pe && ev.tipo === 'mensaje' && ultimoMsgDe[pe.id] === ev.id) {
+      if (pe.estado === 'esperando') {
+        cuerpo.append(el('div', { class: 'botones' },
+          el('button', { class: 'boton ok chico', type: 'button', onclick: () => decidir(pe.id, 'si') }, icono('check'), 'Aprobar'),
+          el('button', { class: 'boton no chico', type: 'button', onclick: () => decidir(pe.id, 'no') }, icono('x'), 'Rechazar')));
+      }
+      cuerpo.append(progreso(pe));
+      if (pe.reclamo) cuerpo.append(el('details', {}, el('summary', {}, 'Reclamo listo para soporte de Belo'), el('p', {}, pe.reclamo)));
+    }
+    li.append(el('div', { class: 'avatar' }, icono(ev.quien in QUIEN ? ev.quien : 'belo')), cuerpo);
+    ol.append(li);
+  }
+}
+
+function pintarChat(e) {
+  const b = $('#burbujas');
+  const abajo = b.scrollTop + b.clientHeight >= b.scrollHeight - 30;
+  b.replaceChildren();
+  for (const ev of e.eventos) {
+    if (ev.tipo === 'mensaje') b.append(el('div', { class: 'burbuja' }, ev.texto, el('time', {}, hora(ev.cuando))));
+    else if (ev.quien === 'tu' && ev.texto.startsWith('Escribiste: ')) b.append(el('div', { class: 'burbuja mia' }, ev.texto.slice(13, -1), el('time', {}, hora(ev.cuando))));
+  }
+  if (!b.children.length) b.append(el('p', { class: 'nota' }, 'Aquí verás el único mensaje que te manda el equipo cada vez.'));
+  if (abajo) b.scrollTop = b.scrollHeight;
+}
+
+function pintarRendimientos(e) {
+  const c = $('#tabla-rinde'); c.replaceChildren();
+  if (!e.rendimientos.length) return;
+  const pct = (n) => String(n).replace('.', ',') + ' %';
+  const tb = el('tbody');
+  e.rendimientos.forEach((r, i) => tb.append(el('tr', { class: i === 0 ? 'mejor' : '' },
+    el('td', {}, NOMBRE_MONEDA[r.moneda] || r.nombre), el('td', {}, pct(r.rinde)), el('td', {}, r.devaluacion ? '−' + pct(r.devaluacion) : '—'),
+    el('td', { class: r.neto < 0 ? 'neg' : '' }, pct(r.neto)))));
+  c.append(el('table', {}, el('thead', {}, el('tr', {}, el('th', {}, 'Moneda'), el('th', {}, 'Rinde en Belo'), el('th', {}, 'Se devalúa (estimado)'), el('th', {}, 'Te queda'))), tb));
+}
+
+// ---------- acciones ----------
+async function accion(ruta, ok) {
+  try { await api(ruta, {}); if (ok) avisar(ok); } catch (e) { avisar(e.message); }
+  cargar();
+}
+async function decidir(id, respuesta) {
+  try { const r = await api('/api/decidir/' + id, { respuesta }); if (r.mensaje) avisar(r.mensaje); } catch (e) { avisar(e.message); }
+  cargar();
+}
+
+$('#btn-escena').addEventListener('click', async (ev) => {
+  ev.currentTarget.disabled = true;
+  await accion('/api/escena');
+});
+$('#btn-reiniciar').addEventListener('click', () => accion('/api/simulado/reiniciar', 'Volvimos al inicio: $1.000 ficticios.'));
+$('#form-chat').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const i = $('#txt-chat'); const texto = i.value.trim(); if (!texto) return;
+  i.value = '';
+  try { await api('/api/whatsapp/probar', { texto }); } catch (e) { avisar(e.message); }
+  cargar();
+});
+
+document.querySelectorAll('.barra .segmentado button').forEach((b) => b.addEventListener('click', async () => {
+  if (b.dataset.modo === 'simulado') return cambiarModo('simulado');
+  if (!estado?.realDisponible) return avisar('Tu cuenta real no está conectada todavía.');
+  if (!estado?.realConClave) return avisar('El acceso a tu cuenta real está cerrado en este servidor.');
+  if (clave()) return cambiarModo('real');
+  $('#err-clave').hidden = true; $('#txt-clave').value = '';
+  $('#dlg-clave').showModal();
+}));
+$('#btn-cancelar-clave').addEventListener('click', () => $('#dlg-clave').close());
+$('#form-clave').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const c = $('#txt-clave').value;
+  const r = await fetch('/api/clave', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clave: c }) }).then((x) => x.json()).catch(() => ({}));
+  if (!r.ok) { $('#err-clave').hidden = false; return; }
+  localStorage.setItem('belots-clave', c);
+  $('#dlg-clave').close();
+  cambiarModo('real');
+});
+
+cambiarModo('simulado');

@@ -56,16 +56,18 @@ export class Equipo {
   readonly sim: BeloSimulado;
   readonly real: BeloReal | null;
   readonly wa = new WhatsApp();
-  modo: 'simulado' | 'real' = 'simulado';
+  readonly modo: 'simulado' | 'real';
   private estados: Record<'simulado' | 'real', EstadoModo> = { simulado: estadoInicial('simulado'), real: estadoInicial('real') };
   private oyentes = new Set<(e: { tipo: string }) => void>();
   private vistos = new Set<string>();
   private ocupado = false;
 
-  constructor(opts: { sim?: BeloSimulado; real?: BeloReal | null } = {}) {
+  constructor(opts: { modo?: 'simulado' | 'real'; sim?: BeloSimulado; real?: BeloReal | null } = {}) {
+    this.modo = opts.modo ?? 'simulado';
     this.sim = opts.sim ?? new BeloSimulado();
-    this.real = opts.real === undefined ? null : opts.real;
-    this.cargarReal();
+    this.real = opts.real ?? null;
+    if (this.modo === 'real' && !this.real) throw new Error('Falta la conexión real con Belo.');
+    if (this.modo === 'real') this.cargarReal();
   }
 
   get belo(): BeloPort { return this.modo === 'real' && this.real ? this.real : this.sim; }
@@ -88,14 +90,6 @@ export class Equipo {
     const m = await this.wa.enviar(texto);
     this.evento({ quien: 'belots', tipo: 'mensaje', texto, pendienteId, detalle: { conIA, simulado: m.simulado, enviado: m.enviado } });
     return texto;
-  }
-
-  // ---------- Modo ----------
-  cambiarModo(modo: 'simulado' | 'real'): string | null {
-    if (modo === 'real' && !this.real) return 'La cuenta real no está conectada en este servidor.';
-    this.modo = modo;
-    this.avisar();
-    return null;
   }
 
   cambiarConfig(agente: string, cambio: Record<string, unknown>): string | null {
@@ -387,16 +381,14 @@ export class Equipo {
 
   // ---------- Modo real: detectar ingresos ----------
   async vigilarIngresos(primeraVez = false) {
-    if (!this.real) return;
+    if (!this.real || this.modo !== 'real') return;
     try {
       const txs = (await this.real.listTransactions({ type: 'deposit', limit: 20 })).data;
       for (const t of txs) {
         if (this.vistos.has(t.id)) continue;
         this.vistos.add(t.id);
         if (!primeraVez && t.status === 'success' && (t.currency === 'USDT' || t.currency === 'USDC')) {
-          const modoAntes = this.modo;
-          this.modo = 'real';
-          try { await this.alEntrarIngreso(t); } finally { this.modo = modoAntes; }
+          await this.alEntrarIngreso(t);
         }
       }
     } catch { /* sin red o sin permiso: se reintenta en la próxima vuelta */ }

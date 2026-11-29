@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Belots · tu equipo para la plata entre países</title>
+  <meta name="description" content="Cuatro agentes que cuidan la plata de un freelancer que cobra en dólares y vive entre países. La última palabra siempre es tuya.">
+  <link rel="icon" href="/img/marca.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/estilos.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-clara" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></symbol>
+      <symbol id="i-max" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 18l5-6 4 3 7-9M15 6h5v5"/></symbol>
+      <symbol id="i-memo" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 12h12M12 6l6 6-6 6M20 5v14"/></symbol>
+      <symbol id="i-justo" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z M9 12l2 2 4-4"/></symbol>
+      <symbol id="i-tu" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+      <symbol id="i-belo" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 10l9-6 9 6M5 10v9h14v-9M9 19v-5h6v5"/></symbol>
+      <symbol id="i-belots" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 5h16v11H9l-5 4z"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5v14l11-7z"/></symbol>
+      <symbol id="i-reload" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M20 11a8 8 0 10-2.3 5.7M20 5v6h-6"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12l5 5 9-10"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 017 0v3"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 12l16-8-6 16-2-7z"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="barra">
+    <div class="marca">
+      <img src="/img/marca.svg" alt="" width="34" height="34">
+      <div>
+        <strong>Belots</strong>
+        <span>Tu equipo para la plata entre países</span>
+      </div>
+    </div>
+    <div class="controles">
+      <div class="segmentado" role="radiogroup" aria-label="Qué cuenta ver">
+        <button type="button" role="radio" data-modo="simulado" aria-checked="true">Demo</button>
+        <button type="button" role="radio" data-modo="real" aria-checked="false"><svg class="ic"><use href="#i-lock"/></svg>Mi cuenta</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="portada">
+      <div class="portada-texto">
+        <h1>Cuatro agentes cuidan tu plata. <span>La última palabra es tuya.</span></h1>
+        <p>Clara aparta tus impuestos, Max busca dónde rinde más tu ahorro, Memo hace tus pagos y los sigue hasta que llegan, y Justo revisa todo con tus reglas antes de que te llegue un solo mensaje.</p>
+        <div class="acciones" id="acciones-demo">
+          <button class="boton primario" id="btn-escena" type="button"><svg class="ic"><use href="#i-play"/></svg>Simular la escena</button>
+          <button class="boton" id="btn-reiniciar" type="button"><svg class="ic"><use href="#i-reload"/></svg>Empezar de nuevo</button>
+        </div>
+        <p class="nota" id="nota-modo"></p>
+      </div>
+      <div class="cuenta" aria-live="polite">
+        <h2>Tu cuenta</h2>
+        <div id="saldos" class="saldos"></div>
+        <div class="sobres">
+          <div><span>Apartado para impuestos</span><strong id="sobre-impuestos">—</strong></div>
+          <div><span>Tu ahorro</span><strong id="sobre-ahorro">—</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="t-equipo">
+      <div class="titulo-seccion">
+        <h2 id="t-equipo">El equipo</h2>
+        <p>Prende o apaga a cada uno y decide si solo te cuenta qué haría (ensayo) o si prepara la operación y te pregunta.</p>
+      </div>
+      <div class="tarjetas" id="tarjetas"></div>
+    </section>
+
+    <section class="reunion-y-chat">
+      <div class="reunion">
+        <div class="titulo-seccion">
+          <h2>La reunión</h2>
+          <p>Qué propuso cada uno, qué dijo Justo y qué decidiste tú.</p>
+        </div>
+        <ol id="linea" class="linea" aria-live="polite"></ol>
+        <p id="linea-vacia" class="vacio">Todavía no ha pasado nada. Toca <strong>Simular la escena</strong> para ver al equipo trabajar.</p>
+      </div>
+      <aside class="chat" aria-labelledby="t-chat">
+        <h2 id="t-chat">Tu WhatsApp</h2>
+        <p class="nota" id="nota-wa"></p>
+        <div id="burbujas" class="burbujas"></div>
+        <form id="form-chat" class="form-chat">
+          <label class="oculto" for="txt-chat">Escribe como si fuera WhatsApp</label>
+          <input id="txt-chat" autocomplete="off" maxlength="300" placeholder="Escribe: sí, no, resumen, prende a Max…">
+          <button class="boton icono" type="submit" aria-label="Enviar"><svg class="ic"><use href="#i-send"/></svg></button>
+        </form>
+      </aside>
+    </section>
+
+    <section class="rendimientos" aria-labelledby="t-rinde">
+      <div class="titulo-seccion">
+        <h2 id="t-rinde">Lo que mira Max</h2>
+        <p>Cuánto rinde cada moneda en Belo al año, menos lo que se suele devaluar frente al dólar (estimado).</p>
+      </div>
+      <div id="tabla-rinde"></div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <p>Belots no mueve plata por su cuenta: cada operación necesita tu sí y tu aprobación en la app de Belo. En la demo la plata es ficticia.</p>
+  </footer>
+
+  <dialog id="dlg-clave">
+    <form method="dialog" id="form-clave">
+      <h2>Tu cuenta real</h2>
+      <p>Para ver tu cuenta de Belo escribe la clave del panel.</p>
+      <label for="txt-clave">Clave</label>
+      <input id="txt-clave" type="password" autocomplete="current-password" required>
+      <p class="error" id="err-clave" hidden>Esa clave no es.</p>
+      <div class="acciones">
+        <button class="boton" value="cancelar" type="button" id="btn-cancelar-clave">Cancelar</button>
+        <button class="boton primario" value="ok" type="submit">Entrar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="aviso" class="aviso" role="status" hidden></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>
