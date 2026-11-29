@@ -120,7 +120,8 @@ function pintar() {
     : 'Los mensajes llegan a tu WhatsApp ' + (e.whatsapp.destino || '') + '. También puedes responder aquí.';
   pintarCuenta(e);
   pintarTarjetas(e);
-  pintarQuienes(e);
+  pintarQuienes();
+  pintarAnalisis(e);
   pintarLinea(e);
   pintarChat(e);
   pintarRendimientos(e);
@@ -147,6 +148,7 @@ function interruptor(id, checked, onchange, disabled, etiqueta) {
 }
 
 async function cambiar(agente, cambio) {
+  marcarPaso(2);
   try { await api('/api/agentes/' + agente, { cambio }); }
   catch (err) { avisar(err.message); }
   cargar();
@@ -173,13 +175,14 @@ function pintarTarjetas(e) {
   const c = e.config;
   for (const id of ['clara', 'max', 'memo', 'justo']) {
     const a = AGENTES[id], cfg = c[id];
-    const t = el('article', { class: 'tarjeta' + (cfg.encendido ? '' : ' apagada'), style: '--color:' + a.color, 'aria-label': a.nombre });
+    const t = el('article', { class: 'tarjeta' + (cfg.encendido ? '' : ' apagada') + (escribiendo === id ? ' activo' : ''), 'data-agente': id, style: '--color:' + a.color, 'aria-label': a.nombre });
     t.append(el('header', {},
       el('div', { class: 'avatar' }, icono(id)),
       el('div', {}, el('h3', {}, a.nombre), el('div', { class: 'rol' }, a.rol)),
       interruptor('sw-' + id, cfg.encendido, (ev) => cambiar(id, { encendido: ev.target.checked }), id === 'justo',
         id === 'justo' ? 'Justo no se apaga' : (cfg.encendido ? 'Apagar a ' : 'Prender a ') + a.nombre)));
-    t.append(el('p', { class: 'lema' }, a.lema));
+    t.append(el('p', { class: 'objetivo' }, el('b', {}, 'Objetivo: '), INFO[id].objetivo));
+    t.append(el('p', { class: 'lema' }, INFO[id].ayuda));
     if (id !== 'justo') t.append(el('div', { class: 'campo' }, 'Cómo trabaja', selectorModo(id, cfg.modo)));
 
     if (id === 'clara') {
@@ -299,17 +302,45 @@ function pintarLinea(e) {
   }
 }
 
-function pintarQuienes(e) {
-  const c = $('#quienes'); c.replaceChildren();
-  for (const id of ['clara', 'max', 'memo', 'justo']) {
-    const a = AGENTES[id], cfg = e.config[id], inf = INFO[id];
-    const est = id === 'justo' ? 'Siempre prendido' : !cfg.encendido ? 'Apagado' : cfg.modo === 'ensayo' ? 'Prendido · en ensayo' : 'Prendido · prepara y te pregunta';
-    c.append(el('article', { class: 'quien-card' + (cfg.encendido ? '' : ' apagado') + (escribiendo === id ? ' activo' : ''), style: '--color:' + a.color },
+function pintarQuienes() {
+  document.querySelectorAll('#tarjetas .tarjeta').forEach((t) => t.classList.toggle('activo', t.dataset.agente === escribiendo));
+}
+
+let pasoActual = 1;
+function marcarPaso(n) {
+  pasoActual = Math.max(pasoActual, n);
+  document.querySelectorAll('#pasos-guia li').forEach((li) => {
+    const k = Number(li.dataset.paso);
+    li.classList.toggle('activo', k === pasoActual); li.classList.toggle('hecho', k < pasoActual);
+  });
+}
+
+function textoConfig(id, c) {
+  if (id === 'justo') return `Te pregunta desde $${c.umbral}. Contactos nuevos: ${c.contactosNuevosPreguntan ? 'siempre pregunta' : 'no pregunta'}.`;
+  if (!c.encendido) return 'Apagado.';
+  const m = c.modo === 'ensayo' ? 'en ensayo (solo cuenta qué haría)' : 'prepara y te pregunta';
+  if (id === 'clara') return `Prendida, ${m}. Aparta ${c.pctImpuestos} % de cada pago para impuestos.`;
+  if (id === 'max') return `Prendido, ${m}. Ahorra ${c.pctAhorro} % de cada pago. Riesgo ${c.perfil} (${{ tranquilo: '0 %', normal: 'máx. 20 %', atrevido: 'máx. 40 %' }[c.perfil]} en monedas que se devalúan).`;
+  if (id === 'memo') { const t = c.pagosFijos.reduce((a, p) => a + Number(p.montoUSD), 0); return `Prendido, ${m}. ${c.pagosFijos.length} pagos fijos ($${t} al mes).`; }
+  return '';
+}
+
+function pintarAnalisis(e) {
+  const c = $('#analisis'); if (!c) return; c.replaceChildren();
+  if (!e.eventos.length) { c.append(el('p', { class: 'vacio' }, 'Aún no hay simulación. Ve al paso 2.')); return; }
+  for (const id of ['clara', 'memo', 'max', 'justo']) {
+    const a = AGENTES[id], cfg = e.config[id];
+    const suyos = e.eventos.filter((ev) => ev.quien === id && ev.tipo !== 'seguimiento');
+    const hizo = !cfg.encendido && id !== 'justo' ? ['No hizo nada en esta simulación porque está apagado.']
+      : suyos.length ? suyos.map((ev) => (ev.decision ? DECISION[ev.decision] + ': ' : '') + ev.texto) : ['No tuvo nada que hacer en este pago.'];
+    c.append(el('article', { class: 'an-card', style: '--color:' + a.color },
       el('div', { class: 'cab' }, el('div', { class: 'avatar' }, icono(id)), el('div', {}, el('h3', {}, a.nombre), el('div', { class: 'rol' }, a.rol))),
-      el('div', { class: 'et' }, 'Su objetivo'), el('p', {}, inf.objetivo),
-      el('div', { class: 'et' }, 'En qué te ayuda'), el('p', {}, inf.ayuda),
-      el('div', { class: 'estado' }, est)));
+      el('div', { class: 'et' }, 'Cómo lo configuraste'), el('p', {}, textoConfig(id, cfg)),
+      el('div', { class: 'et' }, 'Qué hizo'), el('ul', {}, hizo.map((t) => el('li', {}, t)))));
   }
+  const pe = e.pendientes[e.pendientes.length - 1];
+  const fin = !pe ? 'No hubo nada que aprobar.' : { esperando: 'Todavía no respondes: el equipo espera tu sí o tu no.', llego: 'Aprobaste. Belo te pidió confirmar en su app y la operación llegó.', rechazada: 'Rechazaste. No se movió nada.', en_app: 'Aprobaste. Falta tu aprobación en la app de Belo.', en_camino: 'Aprobaste. Va en camino.' }[pe.estado] || 'Terminó.';
+  c.append(el('div', { class: 'an-fin' }, el('strong', {}, 'Tu decisión: '), fin));
 }
 
 // ---------- el celular: los mensajes salen uno por uno ----------
@@ -334,11 +365,11 @@ async function reproducir() {
       escribiendo = q in QUIEN ? q : 'belo';
       const nombre = (QUIEN[escribiendo] || QUIEN.belo).nombre.split(' ·')[0];
       $('#trabajando').textContent = 'Trabajando: ' + nombre;
-      pintarChat(estado); pintarQuienes(estado);
+      pintarChat(estado); pintarQuienes();
       await espera(q === 'belots' ? 1700 : 1300);
     }
     mostrados.add(ev.id); escribiendo = null;
-    pintarChat(estado); pintarQuienes(estado);
+    pintarChat(estado); pintarQuienes();
     await espera(450);
   }
   reproduciendo = false;
@@ -352,7 +383,7 @@ function revisarFin() {
   if (!pe || ['llego', 'rechazada', 'fallo', 'vencida', 'bloqueada'].includes(pe.estado)) {
     $('#trabajando').textContent = 'Listo';
     setTimeout(() => { simulando = false; $('#banda-sim').hidden = true; $('#btn-escena').disabled = false; }, 2500);
-    $('#btn-ver-logica').hidden = false;
+    $('#btn-ver-logica').hidden = false; marcarPaso(3);
   }
 }
 
@@ -416,7 +447,7 @@ async function decidir(id, respuesta) {
 
 $('#btn-escena').addEventListener('click', async (ev) => {
   ev.currentTarget.disabled = true;
-  simulando = true; cola = []; mostrados = new Set(); encolados = new Set(); escribiendo = null;
+  marcarPaso(2); simulando = true; cola = []; mostrados = new Set(); encolados = new Set(); escribiendo = null;
   $('#banda-sim').hidden = false; $('#btn-ver-logica').hidden = true;
   $('#trabajando').textContent = 'Arrancando…';
   $('.col-der').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -432,6 +463,7 @@ $('#form-chat').addEventListener('submit', async (ev) => {
 
 document.querySelectorAll('.barra .segmentado button').forEach((b) => b.addEventListener('click', async () => {
   if (b.dataset.modo === 'simulado') return cambiarModo('simulado');
+marcarPaso(1);
   if (!estado?.realDisponible) return avisar('Tu cuenta real no está conectada todavía.');
   if (!estado?.realConClave) return avisar('El acceso a tu cuenta real está cerrado en este servidor.');
   if (clave()) return cambiarModo('real');
@@ -450,3 +482,4 @@ $('#form-clave').addEventListener('submit', async (ev) => {
 });
 
 cambiarModo('simulado');
+marcarPaso(1);

@@ -58,19 +58,31 @@
       <section class="portada">
         <h1>Cuatro agentes cuidan tu plata. <span>La última palabra es tuya.</span></h1>
         <p>Belots es un equipo de agentes para quien cobra en dólares y vive entre países. Trabajan sobre tu cuenta de Belo, se revisan entre ellos y <strong>nada se mueve sin que tú lo apruebes</strong> desde tu WhatsApp.</p>
-        <div class="acciones" id="acciones-demo">
-          <button class="boton primario grande" id="btn-escena" type="button"><svg class="ic"><use href="#i-play"/></svg>Simular: te entra un pago de $500</button>
-          <a class="boton" href="#logica" id="btn-ver-logica" hidden>Ver la lógica de Belots</a>
-        </div>
-        <p class="nota" id="nota-modo"></p>
+        <ol class="pasos-guia" id="pasos-guia">
+          <li data-paso="1"><a href="#paso1"><b>1</b><span>Configura tu equipo</span></a></li>
+          <li data-paso="2"><a href="#paso2"><b>2</b><span>Inicia una simulación</span></a></li>
+          <li data-paso="3"><a href="#logica"><b>3</b><span>Mira el análisis</span></a></li>
+        </ol>
       </section>
 
-      <section aria-labelledby="t-quienes">
+      <section id="paso1" aria-labelledby="t-equipo" class="paso-sec">
         <div class="titulo-seccion">
-          <h2 id="t-quienes">Tu equipo</h2>
-          <p>Cada Belot tiene un objetivo y sus propias reglas. Tú decides cuáles prendes y cómo trabajan.</p>
+          <h2 id="t-equipo"><span class="num">1</span>Configura tu equipo</h2>
+          <p>Prende o apaga a cada Belot y elige cómo trabaja. En <strong>Ensayo</strong> solo te cuenta qué haría; en <strong>Prepara y me pregunta</strong> arma la operación y espera tu sí. Prueba cambiar algo: el resultado de la simulación cambia.</p>
         </div>
-        <div class="quienes" id="quienes"></div>
+        <div class="tarjetas" id="tarjetas"></div>
+      </section>
+
+      <section id="paso2" class="paso-sec" aria-labelledby="t-paso2">
+        <div class="titulo-seccion">
+          <h2 id="t-paso2"><span class="num">2</span>Inicia una simulación</h2>
+          <p>Te entra un pago de $500 de un cliente. Mira en el celular cómo cada Belot trabaja y te escribe, y decide tú: aprobar o rechazar.</p>
+        </div>
+        <div class="acciones" id="acciones-demo">
+          <button class="boton primario grande" id="btn-escena" type="button"><svg class="ic"><use href="#i-play"/></svg>Simular: te entra un pago de $500</button>
+          <a class="boton" href="#logica" id="btn-ver-logica" hidden>Paso 3: ver el análisis</a>
+        </div>
+        <p class="nota" id="nota-modo"></p>
       </section>
 
       <section class="cuenta-fila" aria-live="polite">
@@ -84,13 +96,6 @@
         </div>
       </section>
 
-      <section aria-labelledby="t-equipo">
-        <div class="titulo-seccion">
-          <h2 id="t-equipo">Configura a tu equipo</h2>
-          <p>Prende o apaga a cada uno. En <strong>Ensayo</strong> solo te cuenta qué haría; en <strong>Prepara y me pregunta</strong> arma la operación y espera tu sí.</p>
-        </div>
-        <div class="tarjetas" id="tarjetas"></div>
-      </section>
     </div>
 
     <aside class="col-der" aria-label="Tu WhatsApp">
@@ -112,8 +117,10 @@
 
   <section id="logica" class="logica" aria-labelledby="t-logica">
     <div class="titulo-seccion">
-      <h2 id="t-logica">La lógica de Belots</h2>
-      <p>Lo que pasó por dentro, en orden: quién propuso qué, qué regla revisó Justo y qué decidiste tú.</p>
+      <h2 id="t-logica"><span class="num">3</span>Mira el análisis</h2>
+      <p>Qué hizo cada Belot según cómo lo configuraste, y por qué. Cambia la configuración en el paso 1 y vuelve a simular para ver otro resultado.</p>
+      <div id="analisis" class="analisis"></div>
+      <h3 class="sub">Paso a paso</h3>
     </div>
     <div class="logica-grid">
       <div>
