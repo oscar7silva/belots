@@ -17,7 +17,7 @@ const QUIEN = {
   ...AGENTES,
   tu: { nombre: 'Tú', color: 'var(--tu)' },
   belo: { nombre: 'Belo', color: 'var(--belo)' },
-  belots: { nombre: 'Belots', color: 'var(--ok)' },
+  belots: { nombre: 'Resumen del equipo', color: 'var(--ok)' },
 };
 const DECISION = { aprobar: 'Visto bueno', ajustar: 'Bajó el monto', vetar: 'Lo frenó' };
 const NOMBRE_MONEDA = { USDT: 'Dólares', BRAt: 'Reales', ARGt: 'Pesos argentinos', COLt: 'Pesos colombianos', MEXt: 'Pesos mexicanos', USDC: 'Dólares (USDC)' };

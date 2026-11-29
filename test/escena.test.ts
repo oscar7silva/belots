@@ -27,7 +27,7 @@ test('la escena completa: $500 → Clara aparta $150 → Max quiere $200 → Vig
   const msg = f1.eventos.filter((e) => e.tipo === 'mensaje').at(-1)!.texto;
   assert.match(msg, /Max quería pasar \$200 a reales/);
   assert.match(msg, /\$50 de esos \$200 son de impuestos/);
-  assert.match(msg, /Te propongo \$100/);
+  assert.match(msg, /Vigo lo bajó a \$100/);
   assert.match(msg, /¿Quieres que lo hagamos\?/);
   assert.doesNotMatch(msg, /belo_|code|null|undefined|NaN/);
   assert.equal(f1.sobres.impuestos, '480.00000000');

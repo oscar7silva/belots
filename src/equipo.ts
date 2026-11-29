@@ -179,15 +179,15 @@ export class Equipo {
             ensayo.push(d.decision === 'vetar' ? `${quiso}; Vigo lo habría frenado porque ${porque(d.razones)}`
               : `${quiso}; Vigo lo habría dejado en ${formatoUSD(d.montoFinal)}.`);
           } else if (d.decision === 'vetar') {
-            partes.push(`${quiso}. Lo frené porque ${porque(d.razones)} No se movió nada.`);
+            partes.push(`${quiso}, pero Vigo lo frenó porque ${porque(d.razones)} No se movió nada.`);
           } else {
             const r = await this.prepararCambio(propuesta, d, moneda);
             if ('error' in r) partes.push(`${quiso}. ${r.error}`);
             else {
               pendiente = r.pendiente;
               const intro = d.decision === 'ajustar'
-                ? `${quiso}. Lo frené porque ${porque(d.razones)} Te propongo ${formatoUSD(d.montoFinal)}.`
-                : `Max propone pasar ${formatoUSD(d.montoFinal)} a ${moneda} (rinden ${pctTxt(rinde)}). Lo revisé y está dentro de tus reglas.`;
+                ? `${quiso}, pero Vigo lo bajó a ${formatoUSD(d.montoFinal)} porque ${porque(d.razones)}`
+                : `Max propone pasar ${formatoUSD(d.montoFinal)} a ${moneda} (rinden ${pctTxt(rinde)}). Vigo lo revisó y está dentro de tus reglas.`;
               partes.push(intro, detalleCotizacion(r.pendiente.cotizacion));
               pregunta = d.preguntaAntes || this.modo === 'real' ? '¿Quieres que lo hagamos? Toca Aprobar o Rechazar.' : null;
             }
@@ -226,14 +226,14 @@ export class Equipo {
       return;
     }
     if (d.decision === 'vetar') {
-      await this.mensajeAlHumano(`Memo quería mandar ${formatoUSD(d.montoOriginal)} a ${p.nombre}. Lo frené porque ${porque(d.razones)} No se movió nada.`);
+      await this.mensajeAlHumano(`Memo quería mandar ${formatoUSD(d.montoOriginal)} a ${p.nombre}, pero Vigo lo frenó porque ${porque(d.razones)} No se movió nada.`);
       return;
     }
     const r = await this.prepararEnvio(propuesta, d, p);
     if ('error' in r) { await this.mensajeAlHumano(`Memo quería mandar ${formatoUSD(d.montoFinal)} a ${p.nombre}. ${r.error}`); return; }
     const intro = d.decision === 'ajustar'
-      ? `Memo quería mandar ${formatoUSD(d.montoOriginal)} a ${p.nombre}. Lo ajusté porque ${porque(d.razones)} Te propongo ${formatoUSD(d.montoFinal)}.`
-      : `Memo dejó listo el pago de ${p.nombre}: ${formatoUSD(d.montoFinal)}. Lo revisé y está dentro de tus reglas.`;
+      ? `Memo quería mandar ${formatoUSD(d.montoOriginal)} a ${p.nombre}, pero Vigo lo bajó a ${formatoUSD(d.montoFinal)} porque ${porque(d.razones)}`
+      : `Memo dejó listo el pago de ${p.nombre}: ${formatoUSD(d.montoFinal)}. Vigo lo revisó y está dentro de tus reglas.`;
     const partes = [intro, detalleCotizacion(r.pendiente.cotizacion)];
     // En la cuenta real siempre se pregunta antes de confirmar, sea cual sea el monto.
     const preguntar = d.preguntaAntes || this.modo === 'real';
