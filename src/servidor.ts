@@ -97,6 +97,7 @@ app.post('/api/agentes/:agente', envolver(async (req, res) => {
 app.post('/api/escena', envolver(async (req, res) => {
   const eq = equipo(req, res); if (!eq) return;
   if (eq.modo !== 'simulado') return res.status(400).json({ error: 'La escena solo corre en el modo simulado.' });
+  eq.reiniciarParaEscena();
   await eq.simularEscena('500');
   res.json({ ok: true });
 }));

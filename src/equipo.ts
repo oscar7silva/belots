@@ -105,6 +105,15 @@ export class Equipo {
     this.avisar();
   }
 
+  // La escena siempre arranca desde cero (mismos números en todos lados), pero respeta la configuración.
+  reiniciarParaEscena() {
+    if (this.modo !== 'simulado' || this.ocupado) return;
+    const cfg = JSON.parse(JSON.stringify(this.cfg));
+    this.sim.reiniciar();
+    this.estados.simulado = estadoInicial('simulado');
+    this.estados.simulado.cfg = cfg;
+  }
+
   // ---------- Algo pasa: entra un pago ----------
   async simularEscena(monto = '500'): Promise<void> {
     if (this.modo !== 'simulado') throw new Error('La escena solo corre en el modo simulado.');
@@ -142,6 +151,13 @@ export class Equipo {
         }
       } else {
         partes.push('Clara está apagada: nadie apartó impuestos de este pago.');
+      }
+      // Memo separa lo de los pagos fijos del mes
+      if (cfg.memo.encendido && cfg.memo.pagosFijos.length) {
+        const fijos = cfg.memo.pagosFijos;
+        const total = fijos.reduce((a, p) => a + Number(p.montoUSD), 0);
+        const lista = fijos.map((p) => `${p.nombre} ${formatoUSD(String(p.montoUSD))} (día ${p.dia})`).join(' y ');
+        this.evento({ quien: 'memo', tipo: 'propone', texto: `Separo ${formatoUSD(String(total))} para tus pagos fijos del mes: ${lista}. Eso no se invierte.` });
       }
       if (cfg.max.encendido) this.st.sobres.ahorro = sumar(this.st.sobres.ahorro, porcentaje(monto, cfg.max.pctAhorro));
 

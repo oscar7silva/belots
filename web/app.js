@@ -7,11 +7,17 @@ const AGENTES = {
   memo: { nombre: 'Memo', rol: 'el Pagador', lema: 'Se acuerda de tus pagos y los sigue hasta que llegan.', color: 'var(--memo)' },
   justo: { nombre: 'Justo', rol: 'el Revisor Fiscal', lema: 'Revisa todo con tus reglas. Nunca mueve plata.', color: 'var(--justo)' },
 };
+const INFO = {
+  clara: { objetivo: 'Que nunca te falte para impuestos.', ayuda: 'Cada vez que te pagan, aparta tu % en dólares y te dice en simple cuánto ganaste.' },
+  max: { objetivo: 'Que tu ahorro rinda más.', ayuda: 'Compara cuánto rinde cada moneda en Belo y te propone dónde dejarlo, sin pasarse de tu riesgo.' },
+  memo: { objetivo: 'Que no se te olvide ningún pago.', ayuda: 'Separa lo de tus pagos fijos (familia, arriendo), los prepara y los sigue hasta que llegan.' },
+  justo: { objetivo: 'Que ninguna IA mueva tu plata por fuera de tus reglas.', ayuda: 'Revisa cada propuesta, la frena o la ajusta y te explica por qué. Nunca mueve plata.' },
+};
 const QUIEN = {
   ...AGENTES,
   tu: { nombre: 'Tú', color: 'var(--tu)' },
   belo: { nombre: 'Belo', color: 'var(--belo)' },
-  belots: { nombre: 'Mensaje para ti', color: 'var(--ok)' },
+  belots: { nombre: 'Belots · resumen para ti', color: 'var(--ok)' },
 };
 const DECISION = { aprobar: 'Aprobó', ajustar: 'Ajustó', vetar: 'Frenó' };
 const NOMBRE_MONEDA = { USDT: 'Dólares', BRAt: 'Reales', ARGt: 'Pesos argentinos', COLt: 'Pesos colombianos', MEXt: 'Pesos mexicanos', USDC: 'Dólares (USDC)' };
@@ -114,10 +120,11 @@ function pintar() {
     : 'Los mensajes llegan a tu WhatsApp ' + (e.whatsapp.destino || '') + '. También puedes responder aquí.';
   pintarCuenta(e);
   pintarTarjetas(e);
+  pintarQuienes(e);
   pintarLinea(e);
   pintarChat(e);
   pintarRendimientos(e);
-  $('#btn-escena').disabled = e.ocupado;
+  $('#btn-escena').disabled = e.ocupado || simulando;
 }
 
 function pintarCuenta(e) {
@@ -265,7 +272,7 @@ function pintarLinea(e) {
   const pendientes = Object.fromEntries(e.pendientes.map((p) => [p.id, p]));
   const ultimoMsgDe = {};
   for (const ev of e.eventos) if (ev.tipo === 'mensaje' && ev.pendienteId) ultimoMsgDe[ev.pendienteId] ??= ev.id;
-  const eventos = e.eventos.slice().reverse();
+  const eventos = e.eventos.slice();
   const textos = new Set(e.eventos.filter((x) => x.tipo !== 'mensaje').map((x) => x.texto));
   for (const ev of eventos) {
     // Un aviso de seguimiento que ya está en la reunión no se repite como mensaje.
@@ -292,16 +299,98 @@ function pintarLinea(e) {
   }
 }
 
+function pintarQuienes(e) {
+  const c = $('#quienes'); c.replaceChildren();
+  for (const id of ['clara', 'max', 'memo', 'justo']) {
+    const a = AGENTES[id], cfg = e.config[id], inf = INFO[id];
+    const est = id === 'justo' ? 'Siempre prendido' : !cfg.encendido ? 'Apagado' : cfg.modo === 'ensayo' ? 'Prendido · en ensayo' : 'Prendido · prepara y te pregunta';
+    c.append(el('article', { class: 'quien-card' + (cfg.encendido ? '' : ' apagado') + (escribiendo === id ? ' activo' : ''), style: '--color:' + a.color },
+      el('div', { class: 'cab' }, el('div', { class: 'avatar' }, icono(id)), el('div', {}, el('h3', {}, a.nombre), el('div', { class: 'rol' }, a.rol))),
+      el('div', { class: 'et' }, 'Su objetivo'), el('p', {}, inf.objetivo),
+      el('div', { class: 'et' }, 'En qué te ayuda'), el('p', {}, inf.ayuda),
+      el('div', { class: 'estado' }, est)));
+  }
+}
+
+// ---------- el celular: los mensajes salen uno por uno ----------
+let mostrados = new Set(), encolados = new Set(), cola = [], reproduciendo = false, primera = true, escribiendo = null, simulando = false;
+const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function paraCelular(e) {
+  const vistos = new Set(e.eventos.filter((x) => x.tipo !== 'mensaje').map((x) => x.texto));
+  return e.eventos.filter((ev) => {
+    if (ev.tipo === 'mensaje') return ev.pendienteId ? !vistos.has(ev.texto) : true;
+    return true;
+  });
+}
+
+async function reproducir() {
+  if (reproduciendo) return;
+  reproduciendo = true;
+  while (cola.length) {
+    const ev = cola.shift();
+    const q = ev.quien;
+    if (q !== 'tu') {
+      escribiendo = q in QUIEN ? q : 'belo';
+      const nombre = (QUIEN[escribiendo] || QUIEN.belo).nombre.split(' ·')[0];
+      $('#trabajando').textContent = 'Trabajando: ' + nombre;
+      pintarChat(estado); pintarQuienes(estado);
+      await espera(q === 'belots' ? 1700 : 1300);
+    }
+    mostrados.add(ev.id); escribiendo = null;
+    pintarChat(estado); pintarQuienes(estado);
+    await espera(450);
+  }
+  reproduciendo = false;
+  revisarFin();
+}
+
+function revisarFin() {
+  if (!simulando || reproduciendo) return;
+  const pe = estado.pendientes[estado.pendientes.length - 1];
+  if (pe && pe.estado === 'esperando') { $('#trabajando').textContent = 'Esperando tu aprobación en el celular'; return; }
+  if (!pe || ['llego', 'rechazada', 'fallo', 'vencida', 'bloqueada'].includes(pe.estado)) {
+    $('#trabajando').textContent = 'Listo';
+    setTimeout(() => { simulando = false; $('#banda-sim').hidden = true; $('#btn-escena').disabled = false; }, 2500);
+    $('#btn-ver-logica').hidden = false;
+  }
+}
+
 function pintarChat(e) {
   const b = $('#burbujas');
-  const abajo = b.scrollTop + b.clientHeight >= b.scrollHeight - 30;
+  const lista = paraCelular(e);
+  if (primera) { lista.forEach((ev) => { mostrados.add(ev.id); encolados.add(ev.id); }); primera = false; }
+  const nuevos = lista.filter((ev) => !encolados.has(ev.id));
+  if (nuevos.length) { nuevos.forEach((ev) => encolados.add(ev.id)); cola.push(...nuevos); setTimeout(reproducir, 0); }
+  const pendientes = Object.fromEntries(e.pendientes.map((p) => [p.id, p]));
   b.replaceChildren();
-  for (const ev of e.eventos) {
-    if (ev.tipo === 'mensaje') b.append(el('div', { class: 'burbuja' }, ev.texto, el('time', {}, hora(ev.cuando))));
-    else if (ev.quien === 'tu' && ev.texto.startsWith('Escribiste: ')) b.append(el('div', { class: 'burbuja mia' }, ev.texto.slice(13, -1), el('time', {}, hora(ev.cuando))));
+  if (simulando) b.append(el('div', { class: 'sistema' }, 'Simulación: plata ficticia. Así te llegaría a tu WhatsApp.'));
+  for (const ev of lista) {
+    if (!mostrados.has(ev.id)) continue;
+    if (ev.quien === 'tu') {
+      const t = ev.texto.startsWith('Escribiste: ') ? ev.texto.slice(13, -1) : ev.texto === 'Dijiste que sí.' ? 'Sí, dale' : ev.texto === 'Dijiste que no.' ? 'No' : ev.texto;
+      b.append(el('div', { class: 'wa mia' }, t, el('time', {}, hora(ev.cuando))));
+      continue;
+    }
+    const q = QUIEN[ev.quien] || QUIEN.belo;
+    const de = ev.quien === 'justo' && ev.decision ? q.nombre + ' · ' + DECISION[ev.decision].toLowerCase() : q.nombre;
+    const pe = ev.pendienteId ? pendientes[ev.pendienteId] : null;
+    const w = el('div', { class: 'wa' + (ev.tipo === 'mensaje' && pe ? ' final' : ''), style: '--color:' + q.color }, el('span', { class: 'de' }, de), ev.texto);
+    if (pe && ev.tipo === 'mensaje' && pe.estado === 'esperando' && ev.texto.includes('¿Le doy?')) {
+      w.append(el('div', { class: 'botones-wa' },
+        el('button', { type: 'button', onclick: () => decidir(pe.id, 'si') }, icono('check'), 'Aprobar'),
+        el('button', { type: 'button', class: 'no', onclick: () => decidir(pe.id, 'no') }, icono('x'), 'Rechazar')));
+    }
+    w.append(el('time', {}, hora(ev.cuando)));
+    b.append(w);
   }
-  if (!b.children.length) b.append(el('p', { class: 'nota' }, 'Aquí verás el único mensaje que te manda el equipo cada vez.'));
-  if (abajo) b.scrollTop = b.scrollHeight;
+  if (escribiendo) {
+    const q = QUIEN[escribiendo] || QUIEN.belo;
+    b.append(el('div', { class: 'escribiendo', style: '--color:' + q.color }, el('b', {}, q.nombre.split(' ·')[0]), ' está escribiendo…'));
+  }
+  if (!b.children.length) b.append(el('div', { class: 'sistema' }, 'Toca "Simular" para ver cómo te escribe tu equipo.'));
+  b.scrollTop = b.scrollHeight;
+  revisarFin();
 }
 
 function pintarRendimientos(e) {
@@ -327,9 +416,12 @@ async function decidir(id, respuesta) {
 
 $('#btn-escena').addEventListener('click', async (ev) => {
   ev.currentTarget.disabled = true;
+  simulando = true; cola = []; mostrados = new Set(); encolados = new Set(); escribiendo = null;
+  $('#banda-sim').hidden = false; $('#btn-ver-logica').hidden = true;
+  $('#trabajando').textContent = 'Arrancando…';
+  $('.col-der').scrollIntoView({ behavior: 'smooth', block: 'start' });
   await accion('/api/escena');
 });
-$('#btn-reiniciar').addEventListener('click', () => accion('/api/simulado/reiniciar', 'Volvimos al inicio: $1.000 ficticios.'));
 $('#form-chat').addEventListener('submit', async (ev) => {
   ev.preventDefault();
   const i = $('#txt-chat'); const texto = i.value.trim(); if (!texto) return;

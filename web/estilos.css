@@ -192,3 +192,69 @@ dialog input { display: block; width: 100%; padding: 10px 12px; margin-top: 4px;
 .agregar .fila input { width: 50%; }
 .boton.chico.icono { padding: 6px; }
 .boton.chico.icono .ic { width: 14px; height: 14px; }
+
+/* ===== Rediseño: escenario con celular ===== */
+main.escenario { max-width: 1440px; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 36px; align-items: start; }
+.col-izq { display: grid; gap: 32px; min-width: 0; }
+.col-der { position: sticky; top: 84px; }
+.portada { display: block; }
+.portada h1 { font-size: clamp(30px, 3.4vw, 44px); }
+.boton.grande { padding: 14px 22px; font-size: 17px; }
+.quienes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.quien-card { background: var(--papel); border-radius: var(--radio); box-shadow: var(--sombra); padding: 16px; border-top: 4px solid var(--color); display: grid; gap: 8px; align-content: start; transition: transform .25s, box-shadow .25s, opacity .25s; }
+.quien-card.apagado { opacity: .45; }
+.quien-card.activo { transform: translateY(-4px); box-shadow: 0 0 0 3px var(--color), var(--sombra); }
+.quien-card .cab { display: flex; align-items: center; gap: 10px; }
+.quien-card .cab .avatar { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; color: var(--color); background: color-mix(in srgb, var(--color) 12%, white); }
+.quien-card h3 { font-size: 18px; }
+.quien-card .rol { font-size: 13px; color: var(--tinta-3); }
+.quien-card .et { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--tinta-3); margin-top: 4px; }
+.quien-card p { margin: 0; font-size: 14px; color: var(--tinta-2); }
+.quien-card .estado { font-size: 12px; font-weight: 600; color: var(--color); }
+.cuenta-fila { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; }
+.cuenta-fila .sobres { display: grid; gap: 10px; }
+.saldos { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+
+.banda-sim { position: sticky; top: 62px; z-index: 9; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px clamp(16px, 4vw, 40px); background: var(--tinta); color: #fff; font-size: 15px; }
+.banda-sim .punto { width: 10px; height: 10px; border-radius: 50%; background: #f5b83d; animation: latir 1s infinite; }
+.banda-sim .trabajando { margin-left: auto; font-weight: 600; color: #f5d27a; }
+@keyframes latir { 50% { opacity: .3; } }
+
+.celular { width: 100%; max-width: 380px; margin: 0 auto; height: min(760px, calc(100vh - 120px)); background: #ece5dd; border: 10px solid #1b1f27; border-radius: 40px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 20px 50px rgba(20,33,61,.25); }
+.cel-top { display: flex; align-items: center; gap: 10px; padding: 14px 14px 10px; background: #075e54; color: #fff; }
+.cel-top strong { display: block; font-size: 16px; }
+.cel-top span { display: block; font-size: 12px; opacity: .85; }
+.cel-avatar { width: 36px; height: 36px; border-radius: 50%; background: #fff; display: grid; place-items: center; }
+.celular .burbujas { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; max-height: none; background: transparent; border: 0; }
+.wa { max-width: 86%; background: #fff; border-radius: 10px; padding: 7px 10px 5px; font-size: 14px; line-height: 1.4; box-shadow: 0 1px 1px rgba(0,0,0,.08); white-space: pre-line; animation: entrar .3s ease-out; }
+.wa .de { display: block; font-size: 12.5px; font-weight: 600; color: var(--color); }
+.wa time { display: block; text-align: right; font-size: 10.5px; color: #8a8f98; }
+.wa.mia { align-self: flex-end; background: #dcf8c6; }
+.wa.final { border-left: 4px solid var(--ok); }
+.wa .botones-wa { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.wa .botones-wa button { border: 0; border-top: 1px solid #e6e6e6; background: #fff; color: #128c7e; font-weight: 600; padding: 9px 4px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.wa .botones-wa button:hover { background: #f1f8f6; }
+.wa .botones-wa button.no { color: var(--veta); }
+.wa .sello-wa { display: inline-block; margin-top: 6px; font-size: 12px; font-weight: 600; color: var(--ok); }
+.escribiendo { align-self: flex-start; background: #fff; border-radius: 10px; padding: 7px 12px; font-size: 13px; color: #4a4f57; font-style: italic; animation: entrar .2s; }
+.escribiendo b { color: var(--color); font-style: normal; }
+.sistema { align-self: center; background: #fff4c4; color: #5c4b00; font-size: 12px; padding: 5px 10px; border-radius: 8px; text-align: center; }
+.celular .form-chat { background: #f0f0f0; padding: 8px; margin: 0; }
+.centro { text-align: center; }
+@keyframes entrar { from { opacity: 0; transform: translateY(6px); } }
+
+.logica { max-width: 1440px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 40px) 48px; scroll-margin-top: 80px; }
+.logica-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px; align-items: start; }
+.sub { font-size: 18px; margin: 18px 0 6px; }
+.reglas { padding-left: 18px; color: var(--tinta-2); margin: 6px 0; }
+.reglas li { margin: 4px 0; }
+
+@media (max-width: 1100px) {
+  main.escenario { grid-template-columns: 1fr; }
+  .col-der { position: static; }
+  .quienes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .logica-grid, .cuenta-fila { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) { .quienes, .saldos { grid-template-columns: 1fr 1fr !important; } }
+@media (prefers-reduced-motion: reduce) { .wa, .escribiendo, .banda-sim .punto { animation: none; } }
+[hidden] { display: none !important; }
