@@ -6,6 +6,9 @@ Cuatro agentes trabajan para una persona freelancer que cobra en dólares y vive
 
 > Hackathon 30X · reto **Banca agéntica** (Belo).
 
+- **Demo en vivo:** https://belots.hubonesolution.cloud
+- **Video pitch (2:21):** https://belots.hubonesolution.cloud/pitch
+
 ---
 
 ## El problema
