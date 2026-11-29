@@ -290,3 +290,16 @@ main.escenario { max-width: 1760px; grid-template-columns: minmax(0, 1fr) 380px;
 .tarjeta .segmentado.chico button { font-size: 13px; padding: 8px 6px; line-height: 1.25; }
 .portada p { max-width: 80ch; }
 .controles { display: flex; align-items: center; gap: 10px; }
+.col-der { position: sticky; top: 130px; align-self: start; }
+.celular { height: calc(100vh - 170px); min-height: 460px; max-height: 760px; }
+@media (max-width: 1100px) { .col-der { position: static; } .celular { height: 640px; } }
+@media (min-width: 1101px) {
+  .col-der { position: fixed; top: 120px; right: max(24px, calc((100vw - 1760px) / 2 + 24px)); width: 380px; z-index: 5; }
+  .celular { height: calc(100vh - 175px); max-height: 800px; }
+  .logica { padding-right: calc(max(24px, (100vw - 1760px) / 2 + 24px) + 420px); max-width: none; padding-left: max(24px, calc((100vw - 1760px) / 2 + 24px)); }
+  .pie { padding-right: 440px; }
+}
+.arriba { position: sticky; top: 0; z-index: 20; }
+.arriba .barra { position: static; }
+.arriba .banda-sim { position: static; }
+@media (min-width: 1101px) { .col-der { top: 130px; } .celular { height: calc(100vh - 150px); } }

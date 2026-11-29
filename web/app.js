@@ -450,7 +450,6 @@ $('#btn-escena').addEventListener('click', async (ev) => {
   marcarPaso(2); simulando = true; cola = []; mostrados = new Set(); encolados = new Set(); escribiendo = null;
   $('#banda-sim').hidden = false; $('#btn-ver-logica').hidden = true;
   $('#trabajando').textContent = 'Arrancando…';
-  $('.col-der').scrollIntoView({ behavior: 'smooth', block: 'start' });
   await accion('/api/escena');
 });
 async function reiniciarTodo() {
