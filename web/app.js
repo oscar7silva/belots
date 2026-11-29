@@ -109,7 +109,7 @@ function cambiarModo(m) {
 function pintar() {
   const e = estado;
   document.body.dataset.modo = e.modo;
-  $('#acciones-demo').hidden = e.modo !== 'simulado';
+  $('#acciones-demo').hidden = e.modo !== 'simulado'; $('#btn-reiniciar').hidden = e.modo !== 'simulado';
   $('#nota-modo').textContent = e.modo === 'simulado'
     ? 'Demo con $1.000 ficticios, contactos de ejemplo y precios reales de Belo. Nada de esto toca plata de verdad.'
     : (e.realPuedeConfirmar
@@ -453,6 +453,15 @@ $('#btn-escena').addEventListener('click', async (ev) => {
   $('.col-der').scrollIntoView({ behavior: 'smooth', block: 'start' });
   await accion('/api/escena');
 });
+async function reiniciarTodo() {
+  simulando = false; cola = []; mostrados = new Set(); encolados = new Set(); escribiendo = null;
+  pasoActual = 1; marcarPaso(1);
+  $('#banda-sim').hidden = true; $('#btn-ver-logica').hidden = true;
+  await accion('/api/simulado/reiniciar', 'Listo: todo volvió al inicio.');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+$('#btn-reiniciar').addEventListener('click', reiniciarTodo);
+$('#btn-reiniciar-2').addEventListener('click', reiniciarTodo);
 $('#form-chat').addEventListener('submit', async (ev) => {
   ev.preventDefault();
   const i = $('#txt-chat'); const texto = i.value.trim(); if (!texto) return;

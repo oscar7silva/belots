@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/estilos.css?v=1795966509">
+  <link rel="stylesheet" href="/estilos.css?v=1795966671">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -39,6 +39,7 @@
       </div>
     </div>
     <div class="controles">
+      <button class="boton" id="btn-reiniciar" type="button"><svg class="ic"><use href="#i-reload"/></svg>Reiniciar todo</button>
       <div class="segmentado" role="radiogroup" aria-label="Qué cuenta ver">
         <button type="button" role="radio" data-modo="simulado" aria-checked="true">Demo</button>
         <button type="button" role="radio" data-modo="real" aria-checked="false"><svg class="ic"><use href="#i-lock"/></svg>Mi cuenta</button>
@@ -81,6 +82,7 @@
         <div class="acciones" id="acciones-demo">
           <button class="boton primario grande" id="btn-escena" type="button"><svg class="ic"><use href="#i-play"/></svg>Simular: te entra un pago de $500</button>
           <a class="boton" href="#logica" id="btn-ver-logica" hidden>Paso 3: ver el análisis</a>
+          <button class="boton" id="btn-reiniciar-2" type="button"><svg class="ic"><use href="#i-reload"/></svg>Reiniciar todo</button>
         </div>
         <p class="nota" id="nota-modo"></p>
       </section>
@@ -164,6 +166,6 @@
   </dialog>
 
   <div id="aviso" class="aviso" role="status" hidden></div>
-  <script src="/app.js?v=1795966509" defer></script>
+  <script src="/app.js?v=1795966671" defer></script>
 </body>
 </html>

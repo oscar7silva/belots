@@ -289,3 +289,4 @@ main.escenario { max-width: 1760px; grid-template-columns: minmax(0, 1fr) 380px;
 .tarjeta .lema { min-height: 66px; }
 .tarjeta .segmentado.chico button { font-size: 13px; padding: 8px 6px; line-height: 1.25; }
 .portada p { max-width: 80ch; }
+.controles { display: flex; align-items: center; gap: 10px; }
