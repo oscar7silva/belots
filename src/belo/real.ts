@@ -24,7 +24,7 @@ export class BeloReal implements BeloPort {
     return this.mcp.llamar<T>(HERRAMIENTAS[m], limpiar(a));
   }
 
-  private confirmar<T>(m: 'confirmTransfer' | 'confirmSwap' | 'confirmPixPayout', a: { transactionId: string; waitForApproval?: boolean }): Promise<T> {
+  private async confirmar<T>(m: 'confirmTransfer' | 'confirmSwap' | 'confirmPixPayout', a: { transactionId: string; waitForApproval?: boolean }): Promise<T> {
     if (!this.permitirConfirmar) {
       throw new ErrorBelo('confirmar_bloqueado',
         'En la cuenta real Belots solo consulta y cotiza por ahora. No se movió plata.');

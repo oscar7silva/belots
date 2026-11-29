@@ -264,12 +264,12 @@ export class BeloSimulado implements BeloPort {
     const quien = (await this.findPixRecipient({ address: a.address })).data[0];
     if (!quien) throw new ErrorBelo('pix_key_not_found', 'Esa llave Pix no existe en el directorio de Brasil.');
     const p = await precioUSDT('BRAt');
-    const usdt = dividir(a.amount, p.ask);
+    const usdt = dividir(a.amount, p.bid);
     const fee = '0.50';
     const debits = await this.calcularDebitos('BRAt', a.amount, fee);
     const tx = this.nuevaCotizacion('pix_payout', a.amount, 'BRL', debits, [], { address: a.address, addressType: 'PIX', direction: 'out', counterpartyName: quien.name });
     return { id: tx.id, status: 'quoted', address: a.address, currency: 'USDT', brlAmount: a.amount, recipientName: quien.name,
-      amount: deUnidades(aUnidades(usdt), 2), fee, exchangeRate: { base: 'USDT', quote: 'BRL', rate: redondear(p.ask, 2) },
+      amount: deUnidades(aUnidades(usdt), 2), fee, exchangeRate: { base: 'USDT', quote: 'BRL', rate: redondear(p.bid, 2) },
       expiresAt: tx.approval!.expiresAt, debits };
   }
 
@@ -343,7 +343,7 @@ export class BeloSimulado implements BeloPort {
       if (currency === 'USDT') throw new ErrorBelo('insufficient_funds', 'No te alcanza el saldo para esa operación.');
       const falta = restar(total, tiene);
       const p = await precioUSDT(currency);
-      const usdt = dividir(falta, p.ask);
+      const usdt = dividir(falta, p.bid); // se venden dólares al precio de compra de Belo
       out.push({ currency: 'USDT', amount: redondear(sumar(usdt, feeUsdt ?? '0'), 2) });
       feeUsdt = undefined;
     }

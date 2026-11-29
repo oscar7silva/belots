@@ -68,11 +68,20 @@ export interface Dictamen {
   decision: 'aprobar' | 'ajustar' | 'vetar';
   montoOriginal: Monto;
   montoFinal: Monto;
-  /** Razones en español simple, en orden de importancia. */
+  /** Razones en español simple, en orden de importancia (frases sin punto final; ver unirRazones). */
   razones: string[];
   reglas: ReglaAplicada[];
   /** true: te pregunta antes ("¿Le doy?"). false: queda listo y lo apruebas en la app de Belo. */
   preguntaAntes: boolean;
+}
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** Une las razones en una frase: "A y B." */
+export function unirRazones(r: string[]): string {
+  if (!r.length) return '';
+  const m = r.map((x, i) => (i === 0 ? x : x.charAt(0).toLowerCase() + x.slice(1)));
+  return (m.length === 1 ? m[0] : m.slice(0, -1).join(', ') + ' y ' + m.at(-1)) + '.';
 }
 
 const VENTANA_DUPLICADO_MS = 24 * 3600_000;
@@ -91,7 +100,7 @@ export function revisar(p: Propuesta, ctx: ContextoJusto, reglas: ReglasJusto = 
   };
 
   if (!mayor(original, '0')) {
-    vetar('monto', 'El monto tiene que ser mayor que cero.');
+    vetar('monto', 'El monto tiene que ser mayor que cero');
     return cerrar();
   }
 
@@ -100,7 +109,7 @@ export function revisar(p: Propuesta, ctx: ContextoJusto, reglas: ReglasJusto = 
     if (mayor(original, ctx.base)) {
       monto = aCentavosAbajo(ctx.base);
       reglasAplicadas.push({ regla: 'apartar', resultado: 'ajusta', detalle: `No se puede apartar más de lo que entró (${usd(ctx.base)}).` });
-      razones.push(`No se puede apartar más de lo que entró: aparto ${usd(monto)}.`);
+      razones.push(`No se puede apartar más de lo que entró: aparto ${usd(monto)}`);
     } else {
       reglasAplicadas.push({ regla: 'apartar', resultado: 'ok', detalle: 'Apartar no saca plata de tu cuenta.' });
     }
@@ -109,7 +118,7 @@ export function revisar(p: Propuesta, ctx: ContextoJusto, reglas: ReglasJusto = 
 
   // 1. Saldo insuficiente → bloquea.
   if (mayor(original, ctx.saldoUSDT)) {
-    vetar('saldo', `No te alcanza: quiere usar ${usd(original)} y tienes ${usd(ctx.saldoUSDT)} disponibles.`);
+    vetar('saldo', `No te alcanza: quiere usar ${usd(original)} y tienes ${usd(ctx.saldoUSDT)} disponibles`);
   } else {
     reglasAplicadas.push({ regla: 'saldo', resultado: 'ok', detalle: 'Te alcanza el saldo.' });
   }
@@ -121,7 +130,7 @@ export function revisar(p: Propuesta, ctx: ContextoJusto, reglas: ReglasJusto = 
       && t - new Date(m.cuando).getTime() < VENTANA_DUPLICADO_MS);
     if (dup) {
       const horas = Math.max(1, Math.round((t - new Date(dup.cuando).getTime()) / 3600_000));
-      vetar('duplicado', `Parece repetido: hace ${horas} h ya se le mandaron ${usd(original)} a ${p.contacto.nombre}.`);
+      vetar('duplicado', `Parece repetido: hace ${horas} h ya se le mandaron ${usd(original)} a ${p.contacto.nombre}`);
     } else {
       reglasAplicadas.push({ regla: 'duplicado', resultado: 'ok', detalle: 'No está repetido.' });
     }
@@ -141,9 +150,9 @@ export function revisar(p: Propuesta, ctx: ContextoJusto, reglas: ReglasJusto = 
     if (mayor(libre, '0')) {
       monto = aCentavosAbajo(libre);
       reglasAplicadas.push({ regla: 'impuestos', resultado: 'ajusta', detalle: `Tocaba plata apartada: ${detalle}.` });
-      razones.push(`Tocaba plata apartada: ${detalle}.`);
+      razones.push(cap(detalle));
     } else {
-      vetar('impuestos', `Toda esa plata está apartada: ${detalle}.`);
+      vetar('impuestos', `Toda esa plata está apartada: ${detalle}`);
     }
   } else {
     reglasAplicadas.push({ regla: 'impuestos', resultado: 'ok', detalle: 'No toca la plata de impuestos ni la de pagos fijos.' });
@@ -156,15 +165,15 @@ export function revisar(p: Propuesta, ctx: ContextoJusto, reglas: ReglasJusto = 
     const cabe = noNegativo(restar(tope, ctx.enDevaluables));
     const perfil = NOMBRE_PERFIL[reglas.perfil];
     if (pct === 0) {
-      vetar('tope', `Tu perfil es ${perfil}: nada de tu ahorro va a monedas que se devalúan.`);
+      vetar('tope', `Tu perfil es ${perfil}: nada de tu ahorro va a monedas que se devalúan`);
     } else if (mayor(monto, cabe)) {
-      const limite = `tu límite es ${pct} % de tu ahorro en monedas que se devalúan (${usd(tope)})`;
+      const limite = `máximo ${pct} % de tu ahorro en monedas que se devalúan (${usd(tope)})`;
       if (mayor(cabe, '0')) {
         monto = aCentavosAbajo(minimo(monto, cabe));
         reglasAplicadas.push({ regla: 'tope', resultado: 'ajusta', detalle: `Se pasaba de tu límite: ${limite}.` });
-        razones.push(`Se pasaba de tu límite: ${limite}.`);
+        razones.push(`Se pasaba de tu límite: ${limite}`);
       } else {
-        vetar('tope', `Ya llegaste a tu límite: ${limite} y ya tienes ${usd(ctx.enDevaluables)} ahí.`);
+        vetar('tope', `Ya llegaste a tu límite: ${limite}, y ya tienes ${usd(ctx.enDevaluables)} ahí`);
       }
     } else {
       reglasAplicadas.push({ regla: 'tope', resultado: 'ok', detalle: `Cabe en tu límite de ${pct} % (perfil ${perfil}).` });
@@ -177,7 +186,7 @@ export function revisar(p: Propuesta, ctx: ContextoJusto, reglas: ReglasJusto = 
     if (nuevo && reglas.contactosNuevosPreguntan) {
       pregunta = true;
       reglasAplicadas.push({ regla: 'contacto', resultado: 'pregunta', detalle: `${p.contacto.nombre} no está en tus contactos.` });
-      razones.push(`${p.contacto.nombre} no está en tus contactos, así que te pregunto.`);
+      razones.push(`${p.contacto.nombre} no está en tus contactos, así que te pregunto`);
     } else {
       reglasAplicadas.push({ regla: 'contacto', resultado: 'ok', detalle: nuevo ? 'Contacto nuevo (tu regla dice que no pregunte).' : 'Es un contacto tuyo.' });
     }
