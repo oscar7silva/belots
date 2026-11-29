@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Belots · Pitch</title>
+  <link rel="icon" href="/img/marca.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; font-family: 'Outfit', system-ui, sans-serif; background: #f6f4ef; color: #14213d; line-height: 1.55; }
+    main { max-width: 960px; margin: 0 auto; padding: 40px 24px 64px; }
+    h1 { font-size: 40px; margin: 0 0 6px; letter-spacing: -.02em; }
+    h1 span { color: #2a9d8f; }
+    .sub { color: #4b5568; font-size: 18px; margin: 0 0 24px; }
+    video { width: 100%; border-radius: 16px; background: #14213d; box-shadow: 0 10px 40px rgba(20,33,61,.2); }
+    .links { display: flex; gap: 12px; flex-wrap: wrap; margin: 20px 0 32px; }
+    .links a { padding: 12px 18px; border-radius: 12px; background: #14213d; color: #fff; text-decoration: none; font-weight: 600; }
+    .links a.sec { background: #fff; color: #14213d; box-shadow: 0 1px 2px rgba(20,33,61,.08); }
+    h2 { font-size: 22px; margin: 28px 0 8px; }
+    p, li { color: #4b5568; font-size: 16px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Belots. <span>La última palabra es tuya.</span></h1>
+    <p class="sub">Un equipo de agentes sobre Belo para quien cobra en dólares y vive entre países. Hackathon 30X · Reto Banca agéntica.</p>
+    <video controls preload="metadata" src="/pitch.mp4" poster="/img/pitch-portada.png"></video>
+    <div class="links">
+      <a href="/">Probar la demo</a>
+      <a class="sec" href="https://github.com/oscar7silva/belots">Ver el repositorio</a>
+    </div>
+    <h2>El problema</h2>
+    <p>Si cobras en dólares y vives entre países, tu plata es un trabajo de medio tiempo: apartar impuestos, decidir en qué moneda ahorrar, mandarle a tu familia, pagar el arriendo en otro país y revisar que todo llegue. Se olvida, se complica, y una IA que mueve plata real puede equivocarse.</p>
+    <h2>La solución</h2>
+    <p>Cuatro agentes con un objetivo cada uno: <b>Clara</b> aparta tus impuestos, <b>Max</b> busca dónde rinde más tu ahorro, <b>Memo</b> hace tus pagos y los sigue hasta que llegan, y <b>Vigo</b> revisa todo con tus reglas (en código, no en la IA) y puede frenar o bajar cualquier propuesta. Ninguno propone y aprueba a la vez, y nada se mueve sin tu sí y tu aprobación en la app de Belo.</p>
+    <h2>Cómo funciona</h2>
+    <ol>
+      <li>Configuras tu equipo: prendes los agentes que quieras y eliges si solo te avisan o lo hacen si apruebas.</li>
+      <li>Pasa algo (te entra un pago) y cada agente trabaja según tu configuración, usando las herramientas del MCP de Belo.</li>
+      <li>Te llega por WhatsApp un mensaje claro con Aprobar o Rechazar, y en el panel ves el análisis de por qué.</li>
+    </ol>
+  </main>
+</body>
+</html>
