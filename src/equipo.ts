@@ -189,7 +189,7 @@ export class Equipo {
                 ? `${quiso}. Lo frené porque ${porque(d.razones)} Te propongo ${formatoUSD(d.montoFinal)}.`
                 : `Max propone pasar ${formatoUSD(d.montoFinal)} a ${moneda} (rinden ${pctTxt(rinde)}). Lo revisé y está dentro de tus reglas.`;
               partes.push(intro, detalleCotizacion(r.pendiente.cotizacion));
-              pregunta = d.preguntaAntes || this.modo === 'real' ? '¿Le doy? Responde SÍ o NO.' : null;
+              pregunta = d.preguntaAntes || this.modo === 'real' ? '¿Quieres que lo hagamos? Toca Aprobar o Rechazar.' : null;
             }
           }
         }
@@ -237,7 +237,7 @@ export class Equipo {
     const partes = [intro, detalleCotizacion(r.pendiente.cotizacion)];
     // En la cuenta real siempre se pregunta antes de confirmar, sea cual sea el monto.
     const preguntar = d.preguntaAntes || this.modo === 'real';
-    partes.push(preguntar ? '¿Le doy? Responde SÍ o NO.' : 'Como no pasa de tu monto para preguntar, te llegará directo la notificación de Belo para aprobarlo.');
+    partes.push(preguntar ? '¿Quieres que lo hagamos? Toca Aprobar o Rechazar.' : 'Como no pasa de tu monto para preguntar, te llegará directo la notificación de Belo para aprobarlo.');
     r.pendiente.mensaje = await this.mensajeAlHumano(partes.join('\n\n'), r.pendiente.id);
     if (!preguntar) await this.decidir(r.pendiente.id, 'si', 'reglas');
   }
