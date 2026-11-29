@@ -1,0 +1,27 @@
+{
+  "name": "belots",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Belots: equipo de agentes (Clara, Max, Memo y Justo) para la plata entre países, sobre Belo.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/src/servidor.js",
+    "dev": "tsx src/servidor.ts",
+    "test": "tsx --test test/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "express": "^4.22.3"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.25",
+    "@types/node": "^20.19.43",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
