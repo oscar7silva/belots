@@ -1,0 +1,19 @@
+services:
+  belots:
+    build: .
+    container_name: belots
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:3010:3000"   # solo local; el acceso público va por Nginx Proxy Manager
+    volumes:
+      - ./datos:/app/datos
+      # Token de Belo (opcional). Sin él, el panel solo muestra la demo.
+      - ./.secrets/belo-token.json:/app/.secrets/belo-token.json
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    name: nginx-proxy-manager_default
+    external: true

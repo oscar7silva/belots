@@ -1,0 +1,10 @@
+node_modules
+dist
+.secrets
+.env
+.env.*
+datos
+.git
+*.log
+ENCARGO-NOCHE.md
+ESTADO.md
