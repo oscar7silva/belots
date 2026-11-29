@@ -194,7 +194,7 @@ export class Equipo {
           }
         }
       }
-      if (ensayo.length) partes.push(`En ensayo, sin tocar nada: ${ensayo.join(' ')}`);
+      if (ensayo.length) partes.push(`Solo te aviso, no toqué nada: ${ensayo.join(' ')}`);
       if (pregunta) partes.push(pregunta);
       else if (pendiente) partes.push('Como no pasa de tu monto para preguntar, ya lo dejé listo: te llegará la notificación de Belo para aprobarlo.');
       const texto = await this.mensajeAlHumano(partes.join('\n\n'), pendiente?.id);
@@ -222,7 +222,7 @@ export class Equipo {
     const d = revisar(propuesta, ctx, this.reglas());
     this.evento({ quien: 'justo', tipo: 'revisa', decision: d.decision, texto: textoJusto(d), razones: d.razones, detalle: { reglas: d.reglas } });
     if (this.cfg.memo.modo === 'ensayo') {
-      await this.mensajeAlHumano(`En ensayo: Memo habría preparado el pago de ${p.nombre} por ${formatoUSD(d.montoFinal)}. ${d.decision === 'vetar' ? 'Justo lo habría frenado porque ' + porque(d.razones) : 'Justo lo habría dejado pasar.'} No toqué nada.`);
+      await this.mensajeAlHumano(`Solo te aviso: Memo habría preparado el pago de ${p.nombre} por ${formatoUSD(d.montoFinal)}. ${d.decision === 'vetar' ? 'Justo lo habría frenado porque ' + porque(d.razones) : 'Justo lo habría dejado pasar.'} No toqué nada.`);
       return;
     }
     if (d.decision === 'vetar') {

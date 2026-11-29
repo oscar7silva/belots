@@ -86,7 +86,7 @@ test('modo ensayo: dice qué haría sin tocar nada', async () => {
   eq.cambiarConfig('max', { modo: 'ensayo' });
   await eq.simularEscena('500');
   const msg = eq.st.eventos.filter((e) => e.tipo === 'mensaje').at(-1)!.texto;
-  assert.match(msg, /En ensayo/);
+  assert.match(msg, /Solo te aviso/);
   assert.equal(eq.st.pendientes.length, 0);
 });
 

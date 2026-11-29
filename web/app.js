@@ -156,7 +156,7 @@ async function cambiar(agente, cambio) {
 
 function selectorModo(agente, actual) {
   const seg = el('div', { class: 'segmentado chico', role: 'radiogroup', 'aria-label': 'Cómo trabaja ' + AGENTES[agente].nombre });
-  for (const [v, t] of [['ensayo', 'Ensayo'], ['prepara_y_pregunta', 'Prepara y me pregunta']]) {
+  for (const [v, t] of [['ensayo', 'Solo avísame'], ['prepara_y_pregunta', 'Hazlo si apruebo']]) {
     seg.append(el('button', { type: 'button', role: 'radio', 'aria-checked': String(actual === v), onclick: () => cambiar(agente, { modo: v }) }, t));
   }
   return seg;
@@ -183,7 +183,7 @@ function pintarTarjetas(e) {
         id === 'justo' ? 'Justo no se apaga' : (cfg.encendido ? 'Apagar a ' : 'Prender a ') + a.nombre)));
     t.append(el('p', { class: 'objetivo' }, el('b', {}, 'Objetivo: '), INFO[id].objetivo));
     t.append(el('p', { class: 'lema' }, INFO[id].ayuda));
-    if (id !== 'justo') t.append(el('div', { class: 'campo' }, 'Cómo trabaja', selectorModo(id, cfg.modo)));
+    if (id !== 'justo') t.append(el('div', { class: 'campo' }, '¿Cómo quieres que trabaje?', selectorModo(id, cfg.modo)));
 
     if (id === 'clara') {
       t.append(el('label', { class: 'campo' }, '¿Qué % de cada pago aparto para impuestos?',
@@ -286,7 +286,7 @@ function pintarLinea(e) {
     const cuerpo = el('div', {},
       el('div', { class: 'quien' }, el('strong', {}, q.nombre), el('time', { datetime: ev.cuando }, hora(ev.cuando)),
         ev.decision ? el('span', { class: 'insignia ' + ev.decision }, DECISION[ev.decision]) : null,
-        ev.tipo === 'mensaje' && /^En ensayo/.test(ev.texto) ? el('span', { class: 'insignia ensayo' }, 'Ensayo') : null),
+        ev.tipo === 'mensaje' && /^Solo te aviso/.test(ev.texto) ? el('span', { class: 'insignia ensayo' }, 'Solo aviso') : null),
       el('p', {}, ev.texto));
     if (pe && ev.tipo === 'mensaje' && ultimoMsgDe[pe.id] === ev.id) {
       if (pe.estado === 'esperando') {
@@ -318,7 +318,7 @@ function marcarPaso(n) {
 function textoConfig(id, c) {
   if (id === 'justo') return `Te pregunta desde $${c.umbral}. Contactos nuevos: ${c.contactosNuevosPreguntan ? 'siempre pregunta' : 'no pregunta'}.`;
   if (!c.encendido) return 'Apagado.';
-  const m = c.modo === 'ensayo' ? 'en ensayo (solo cuenta qué haría)' : 'prepara y te pregunta';
+  const m = c.modo === 'ensayo' ? 'solo te avisa' : 'lo hace si apruebas';
   if (id === 'clara') return `Prendida, ${m}. Aparta ${c.pctImpuestos} % de cada pago para impuestos.`;
   if (id === 'max') return `Prendido, ${m}. Ahorra ${c.pctAhorro} % de cada pago. Riesgo ${c.perfil} (${{ tranquilo: '0 %', normal: 'máx. 20 %', atrevido: 'máx. 40 %' }[c.perfil]} en monedas que se devalúan).`;
   if (id === 'memo') { const t = c.pagosFijos.reduce((a, p) => a + Number(p.montoUSD), 0); return `Prendido, ${m}. ${c.pagosFijos.length} pagos fijos ($${t} al mes).`; }

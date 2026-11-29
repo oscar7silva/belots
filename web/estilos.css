@@ -279,3 +279,13 @@ main.escenario { max-width: 1440px; display: grid; grid-template-columns: minmax
 .an-card ul { padding-left: 18px; }
 .an-fin { grid-column: 1 / -1; background: #e8f4ee; border-radius: 12px; padding: 12px 16px; }
 @media (max-width: 1100px) { .analisis { grid-template-columns: 1fr 1fr; } .pasos-guia { grid-template-columns: 1fr; } }
+main.escenario { max-width: 1760px; grid-template-columns: minmax(0, 1fr) 380px; gap: 40px; }
+.logica { max-width: 1760px; }
+.tarjetas { gap: 18px; }
+.tarjeta header { min-height: 44px; }
+.tarjeta .rol { white-space: nowrap; }
+.tarjeta h3 { white-space: nowrap; }
+.tarjeta .objetivo { min-height: 44px; line-height: 1.5; }
+.tarjeta .lema { min-height: 66px; }
+.tarjeta .segmentado.chico button { font-size: 13px; padding: 8px 6px; line-height: 1.25; }
+.portada p { max-width: 80ch; }
